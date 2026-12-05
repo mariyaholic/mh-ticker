@@ -6,12 +6,5 @@
 //! the PNG encoder. See `src/shot.rs` for what it draws and why.
 
 fn main() {
-    let dir = std::env::args().nth(1).unwrap_or_else(|| "shots".to_string());
-    match mh_ticker::shot::write_all(std::path::Path::new(&dir)) {
-        Ok(n) => println!("\n{n} screenshots in {dir}"),
-        Err(e) => {
-            eprintln!("shots: {e}");
-            std::process::exit(1);
-        }
-    }
+    mh_ticker::shot::run_dir_arg("shots", mh_ticker::shot::write_all);
 }

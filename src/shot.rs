@@ -209,51 +209,29 @@ fn write_png(path: &Path, w: u32, h: u32, px: &[u8]) -> Result<(), String> {
 }
 
 
-/// `write_chart` by palette name: the example should not need `theme` to be public.
-pub fn write_chart_named(dir: &Path, name: &str, dpi: u32, w: i32) -> Result<PathBuf, String> {
-    write_chart_named_at(dir, name, dpi, w, None, None, false)
+/// The shared main for the directory-argument examples (`shots`, `wide`, `w3`, `w4`, `settings`):
+/// the output directory is the first argument, default `shots`. `name` prefixes an error line.
+pub fn run_dir_arg(name: &str, write: fn(&Path) -> Result<usize, String>) {
+    let dir = std::env::args().nth(1).unwrap_or_else(|| "shots".to_string());
+    match write(Path::new(&dir)) {
+        Ok(n) => println!("{n} pictures in {dir}"),
+        Err(e) => {
+            eprintln!("{name}: {e}");
+            std::process::exit(1);
+        }
+    }
 }
 
-/// `write_chart_named` with card `hover` locked, so a review can see the pane, the border and the
-/// Open button on any of the six, and candle `bar` hovered (an index into the candles as drawn, 0 at
-/// the left; clamped to the last), so the crosshair, the price tag and the legend can be reviewed.
-/// The pointer sits at the candle's close.
-pub fn write_chart_named_at(
-    dir: &Path,
-    name: &str,
-    dpi: u32,
-    w: i32,
-    hover: Option<usize>,
-    bar: Option<usize>,
-    refs: bool,
-) -> Result<PathBuf, String> {
-    write_chart_named_range(dir, name, dpi, w, hover, bar, refs, None, false)
-}
-
-/// `write_chart_named_at` for a chart range. `range` is `1D`, `5D`, `1M`, `6M`, `1Y` or `5Y`
-/// (`None`: the pane exactly as it was before ranges, with no tabs). A range other than 1D charts a
-/// deterministic synthetic series with the shape of that file (1-minute bars over five sessions,
-/// daily bars, weekly bars) and ignores `refs`. `volume` gives the charted bars a synthetic volume,
-/// which turns the volume strip on.
-#[allow(clippy::too_many_arguments)]
-pub fn write_chart_named_range(
-    dir: &Path,
-    name: &str,
-    dpi: u32,
-    w: i32,
-    hover: Option<usize>,
-    bar: Option<usize>,
-    refs: bool,
-    range: Option<&str>,
-    volume: bool,
-) -> Result<PathBuf, String> {
-    write_chart_named_levels(dir, name, dpi, w, hover, bar, refs, range, volume, false)
-}
-
-/// `write_chart_named_range` with alert levels on the charted symbol when `levels` is true: one inside
-/// the price window (70 % of the way up the bars' range) and one above it (half the range over the
-/// high), so both the dashed line and the edge marker can be reviewed. False is
-/// `write_chart_named_range` exactly.
+/// One chart picture by palette name (`name`): the example should not need `theme` to be public.
+/// `hover` locks a card (index into the six), so a review can see the pane, the border and the Open
+/// button; `bar` hovers a candle (index as drawn, 0 at the left, clamped to the last), drawing the
+/// crosshair, price tag and legend, with the pointer at that candle's close. `refs` draws the pane's
+/// reference lines and one session break. `range` is `1D`, `5D`, `1M`, `6M`, `1Y` or `5Y` (`None`:
+/// the pane exactly as it was before ranges, with no tabs); a range other than 1D charts a
+/// deterministic synthetic series shaped like that range's file and ignores `refs`. `volume` gives
+/// the charted bars a synthetic volume, turning the volume strip on. `levels` puts two alert levels
+/// on the charted symbol: one inside the price window (70 % of the way up the bars' range) and one
+/// above it (half the range over the high), so both the dashed line and the edge marker show.
 #[allow(clippy::too_many_arguments)]
 pub fn write_chart_named_levels(
     dir: &Path,
@@ -343,29 +321,13 @@ fn tz_offset(_: f64) -> i32 {
     TZ_S
 }
 
-/// One rendered panel with the candle pane open, from deterministic bars.
+/// One rendered panel with the candle pane open, from deterministic bars: the fixture behind
+/// `write_chart_named_levels`.
 ///
 /// This exists because the live feed can be closed (a weekend) or blocked (rate limited), and the
 /// pane still has to be reviewable. The bars are a seeded walk, not a market: the point is the
 /// painter, the axes and the layout. The six cards are the catalogue's own fixture, so the pane is
-/// always seen beside the prices it will be read with.
-pub fn write_chart(dir: &Path, t: &Theme, dpi: u32, w: i32) -> Result<PathBuf, String> {
-    write_chart_at(dir, t, dpi, w, None, None)
-}
-
-/// `write_chart` with a card locked and, optionally, a candle hovered.
-pub fn write_chart_at(
-    dir: &Path,
-    t: &Theme,
-    dpi: u32,
-    w: i32,
-    hover: Option<usize>,
-    bar: Option<usize>,
-) -> Result<PathBuf, String> {
-    write_chart_fixture(dir, t, dpi, w, hover, bar, false, None, false, false, "")
-}
-
-/// The fixture behind `write_chart_at` and `write_chart_named_at`. With `refs`, the pane alone gets
+/// always seen beside the prices it will be read with. With `refs`, the pane alone gets
 /// the reference lines and one session break, so both can be reviewed from a picture: the previous
 /// close at the midpoint of the day's range, the day's high and low at its extremes, and about forty
 /// minutes cut from the middle of the bars. The cards keep the untouched bars.
