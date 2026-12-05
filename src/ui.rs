@@ -49,7 +49,7 @@ use crate::config::{self, Config, Placement, Profile};
 use crate::dock;
 use crate::panel;
 use crate::ranges::{self, Range};
-use crate::theme::{self, Gradient, Theme};
+use crate::theme::{self, rgb, Gradient, Theme};
 use crate::model::{fmt_change, fmt_price, Board, Calm, Cell, Link};
 use std::cell::RefCell;
 use std::ptr::{null, null_mut};
@@ -323,13 +323,10 @@ mod strip_step_tests {
     }
 }
 
-const fn rgb(r: u8, g: u8, b: u8) -> COLORREF {
-    r as u32 | (g as u32) << 8 | (b as u32) << 16
-}
-
 static STRIP: AtomicIsize = AtomicIsize::new(0);
 
-fn wide(s: &str) -> Vec<u16> {
+/// The one UTF-16-with-NUL helper: `autostart` and `dock` call this copy.
+pub(crate) fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(std::iter::once(0)).collect()
 }
 
