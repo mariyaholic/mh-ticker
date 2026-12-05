@@ -793,7 +793,7 @@ unsafe extern "system" fn settings_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LP
                     s.hover = now;
                     invalidate(hwnd);
                 }
-                !std::mem::replace(&mut s.tracking, true)
+                arm_leave(&mut s.tracking)
             })
             .unwrap_or(false);
             if track {

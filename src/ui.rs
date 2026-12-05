@@ -746,13 +746,32 @@ pub fn config_error(error: &str) {
     unsafe { MessageBoxW(null_mut(), message.as_ptr(), title.as_ptr(), MB_OK | MB_ICONERROR); }
 }
 
+/// What `CreateMutexW` decided at start-up (STATE-MACHINES.md, Single-instance mutex).
+/// `AlreadyRunning` and `NoMutex` both end the process silently; the split records which happened.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Instance {
+    First,
+    AlreadyRunning,
+    NoMutex,
+}
+
+fn instance_decision(handle_nonnull: bool, already_exists: bool) -> Instance {
+    if !handle_nonnull {
+        Instance::NoMutex
+    } else if already_exists {
+        Instance::AlreadyRunning
+    } else {
+        Instance::First
+    }
+}
+
 /// False when another instance of *this* build already runs (one strip, one tray icon per
 /// profile). The two profiles get different mutexes so they can run side by side.
 pub fn single_instance() -> bool {
     let name = wide(&format!("Local\\{}-single_instance", config::profile().id));
     unsafe {
         let h = CreateMutexW(null(), 0, name.as_ptr());
-        !h.is_null() && GetLastError() != ERROR_ALREADY_EXISTS
+        instance_decision(!h.is_null(), GetLastError() == ERROR_ALREADY_EXISTS) == Instance::First
     }
 }
 
@@ -1906,6 +1925,28 @@ fn poll_choice_wakes(old_s: f64, new_s: f64) -> bool {
     new_s < old_s
 }
 
+/// Whether a "Send a test alert" click is refused: one sent inside `TEST_ALERT_GAP_S` is still in
+/// flight. Time-based on purpose: no result message can leave it stuck (STATE-MACHINES.md, Test
+/// alert).
+fn test_alert_refused(sent_at: Option<Instant>, now: Instant) -> bool {
+    sent_at.is_some_and(|t| now.duration_since(t).as_secs() < TEST_ALERT_GAP_S)
+}
+
+/// Arm mouse-leave tracking once. True when this call armed it (the caller then registers
+/// `TrackMouseEvent`); false while already armed. `WM_MOUSELEAVE` clears the flag, so the next
+/// move arms it again. Shared by the strip window and the settings window (STATE-MACHINES.md,
+/// Mouse-leave tracking).
+fn arm_leave(armed: &mut bool) -> bool {
+    !std::mem::replace(armed, true)
+}
+
+/// Whether the strip window is shown: always while the panel or a morph owns the window, otherwise
+/// the user's Show-strip choice minus the fullscreen suppression (STATE-MACHINES.md, Strip
+/// placement and visibility).
+fn strip_shown(mode: Mode, strip_visible: bool, suppressed: bool) -> bool {
+    mode != Mode::Strip || (strip_visible && !suppressed)
+}
+
 /// `WM_POWERBROADCAST` wParam values after which the clock and the network have moved on: the machine
 /// resumed from sleep, with or without a person present. The same resume can send both.
 const PBT_APMRESUMESUSPEND: usize = 0x0007;
@@ -2068,7 +2109,7 @@ fn on_feed(hwnd: HWND) {
 }
 
 fn apply_visibility(hwnd: HWND) {
-    let Some(show) = with_ui(|u| u.mode != Mode::Strip || (u.cfg.strip_visible && !u.suppressed)) else { return };
+    let Some(show) = with_ui(|u| strip_shown(u.mode, u.cfg.strip_visible, u.suppressed)) else { return };
     dock::set_paused(!show);
     unsafe {
         let visible = IsWindowVisible(hwnd) != 0;
@@ -2152,7 +2193,7 @@ fn own_by_taskbar(hwnd: HWND, dock: bool) {
 /// is left alone: the user drags it, and a drag saves on `WM_EXITSIZEMOVE`.
 fn heal(hwnd: HWND) {
     let Some((show, fixed, want)) = with_ui(|u| {
-        (u.mode == Mode::Strip).then(|| (u.cfg.strip_visible && !u.suppressed, u.cfg.placement() != Placement::Floating, u.strip_rect))
+        (u.mode == Mode::Strip).then(|| (strip_shown(u.mode, u.cfg.strip_visible, u.suppressed), u.cfg.placement() != Placement::Floating, u.strip_rect))
     })
     .flatten() else {
         return;
@@ -3367,7 +3408,7 @@ fn alert_command(hwnd: HWND, cmd: usize) {
             let Some(url) = with_ui(|u| u.cfg.webhook.clone()).flatten() else { return };
             let host = crate::webhook_host::redact(&url);
             let seq = with_ui(|u| {
-                if u.test_alert_at.is_some_and(|t| t.elapsed().as_secs() < TEST_ALERT_GAP_S) {
+                if test_alert_refused(u.test_alert_at, Instant::now()) {
                     u.alert_note = Some("test alert: the last one is still being sent".into());
                     return None;
                 }
@@ -5002,8 +5043,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
                 // Answered from the layout the last paint stored, so it cannot disagree with the pixels.
                 let band = (CHART_Y_BAND * pdpi(u) as i32 / 96).max(1);
                 let aim = if u.profile.ultra && u.chart { u.chart_layout.get().and_then(|l| l.pointer_at(x, y, band)) } else { None };
-                let track = !u.tracking;
-                u.tracking = true;
+                let track = arm_leave(&mut u.tracking);
                 let was = hot_of(u);
                 // A keyed crosshair is taken back by any pointer move: the first move forgets it and
                 // repaints everything, because its row on screen is the candle's close, not the stored one.
@@ -5548,6 +5588,46 @@ mod tests {
         assert!(poll_choice_wakes(3.0, 2.0));
         assert!(!poll_choice_wakes(3.0, 3.0), "the same choice again changes nothing");
         assert!(!poll_choice_wakes(3.0, 60.0), "a longer one can wait out the old wait");
+    }
+
+    #[test]
+    fn a_second_test_alert_inside_the_gap_is_refused_and_one_after_is_allowed() {
+        use std::time::Duration;
+        let now = Instant::now();
+        let at = |secs: u64| now.checked_sub(Duration::from_secs(secs)).unwrap_or(now);
+        assert!(!test_alert_refused(None, now), "no test alert sent yet");
+        assert!(test_alert_refused(Some(now), now), "sent just now");
+        assert!(test_alert_refused(Some(at(14)), now), "14 s ago is inside the 15 s gap");
+        assert!(!test_alert_refused(Some(at(16)), now), "16 s ago is past the gap");
+    }
+
+    #[test]
+    fn strip_shown_truth_table_over_mode_visible_and_suppressed() {
+        for mode in [Mode::Strip, Mode::Panel, Mode::Morph] {
+            for visible in [true, false] {
+                for suppressed in [true, false] {
+                    let want = mode != Mode::Strip || (visible && !suppressed);
+                    assert_eq!(strip_shown(mode, visible, suppressed), want, "visible={visible} suppressed={suppressed}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn instance_decision_truth_table() {
+        assert_eq!(instance_decision(true, false), Instance::First);
+        assert_eq!(instance_decision(true, true), Instance::AlreadyRunning);
+        assert_eq!(instance_decision(false, false), Instance::NoMutex);
+        assert_eq!(instance_decision(false, true), Instance::NoMutex, "a null handle wins over the error code");
+    }
+
+    #[test]
+    fn leave_tracking_arms_once_until_the_leave_then_rearms_on_the_next_move() {
+        let mut armed = false;
+        assert!(arm_leave(&mut armed), "the first move arms it");
+        assert!(!arm_leave(&mut armed), "later moves leave it armed");
+        armed = false; // WM_MOUSELEAVE
+        assert!(arm_leave(&mut armed), "the next move arms it again");
     }
 
     /// Audit 2026-11, maximise-state-not-handled: the panel keeps its resize edges and has no maximise box.

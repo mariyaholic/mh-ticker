@@ -569,6 +569,25 @@ fn fallback_worker(client: Client, shared: Arc<Mutex<Board>>, notify: Arc<dyn Fn
     }
 }
 
+/// The closed-board latch (STATE-MACHINES.md, Closed-board latch): open, or closed when every shown
+/// row read closed at the last ok answer. One poll of lag by construction: a poll computes its
+/// governed interval from the latch as the previous poll left it, then steps the latch with its own
+/// answer. An error answer steps it open.
+#[derive(Default)]
+struct ClosedLatch {
+    closed: bool,
+}
+
+impl ClosedLatch {
+    fn step(&mut self, shut: bool) {
+        self.closed = shut;
+    }
+
+    fn is_closed(&self) -> bool {
+        self.closed
+    }
+}
+
 struct Feed {
     cfg: Config,
     /// The rows this thread polls; adopted from `Board::rows` when `rows_gen` moves.
@@ -819,7 +838,7 @@ impl Feed {
         let mut quiet = crate::governor::Quiet::default();
         let mut seen_kick = self.shared.lock().map(|b| b.kick).unwrap_or(0);
         // Every shown market was closed at the last answer (`governor::with_closed`).
-        let mut closed = false;
+        let mut latch = ClosedLatch::default();
         loop {
             self.sync_rows();
             // Read before the request: a kick that lands while it is in flight ends the wait below.
@@ -853,14 +872,14 @@ impl Feed {
                     // `closed` is the previous answer's: this answer's cells are resolved below with
                     // the limit this line sets. The governed interval reported to the board
                     // therefore changes one poll after the board becomes fully closed or open.
-                    governed_s = self.governed(quiet_for, closed).1;
+                    governed_s = self.governed(quiet_for, latch.is_closed()).1;
                     let stale_after = crate::governor::stale_after(self.cfg.stale_after_s, governed_s);
                     let now = now_s();
                     let cells = resolve(&self.rows, &self.quotes, now, stale_after, self.cfg.delayed_grace_s);
                     let stale = cells.iter().filter(|c| c.stale);
                     let (shut, lagging): (Vec<_>, Vec<_>) = stale.partition(|c| crate::model::calm_stale(c, Link::Partial, now));
                     // The governor's closed board needs every row closed for the full age, not only calm.
-                    closed = !cells.is_empty() && cells.iter().all(|c| crate::model::market_closed(c, Link::Partial, now));
+                    latch.step(!cells.is_empty() && cells.iter().all(|c| crate::model::market_closed(c, Link::Partial, now)));
                     let names = |cs: &[&crate::model::Cell]| cs.iter().map(|c| c.label.as_str()).collect::<Vec<_>>().join(", ");
                     match (shut.is_empty(), lagging.is_empty()) {
                         (true, true) => (Link::Live, String::new()),
@@ -871,11 +890,11 @@ impl Feed {
                 }
                 Err(e) => {
                     self.fails = self.fails.saturating_add(1);
-                    closed = false;
+                    latch.step(false);
                     (Link::Down, format!("CNBC: {e}"))
                 }
             };
-            let (iv, _) = self.governed(quiet.quiet_for(started.elapsed().as_secs_f64()), closed);
+            let (iv, _) = self.governed(quiet.quiet_for(started.elapsed().as_secs_f64()), latch.is_closed());
             self.note_governed(governed_s, self.cadence());
             self.publish(link, note.clone());
             let cadence = self.cadence();
@@ -2070,6 +2089,18 @@ mod tests {
         let (_t0, bars) = parse_chart(&v, 1_793_664_900.0);
         let vols: Vec<f32> = bars.iter().map(|b| b.v).collect();
         assert_eq!(vols, [3443.0, 1026.0, 0.0]);
+    }
+
+    #[test]
+    fn the_closed_latch_opens_on_error_and_holds_between_polls() {
+        let mut latch = ClosedLatch::default();
+        assert!(!latch.is_closed(), "the feed starts open");
+        latch.step(true);
+        assert!(latch.is_closed(), "every shown row closed at the last ok answer");
+        latch.step(true);
+        assert!(latch.is_closed(), "it holds until an answer or an error steps it");
+        latch.step(false);
+        assert!(!latch.is_closed(), "an open answer or an error opens it");
     }
 
     /// Audit 2026-11, feed-never-starts-after-tls-failure: the TLS client is tried again after 5 s,
