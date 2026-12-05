@@ -114,7 +114,23 @@ fn board(now: f64) -> Board {
 
 /// Paint one theme into a top-down BGRA buffer.
 fn render(t: &Theme, phase: f64, now: f64, b: &Board, h: &History, dpi: u32) -> (u32, u32, Vec<u8>) {
-    let g = panel::geometry(b.cells.len(), 0, dpi, false);
+    render_panel(t, phase, now, b, h, dpi, None, false)
+}
+
+/// `render` with the symbol picker open and/or the Ultra header buttons drawn. The catalogue passes
+/// neither, so its pictures stay byte for byte what they were; the wide set pictures both.
+fn render_panel(
+    t: &Theme,
+    phase: f64,
+    now: f64,
+    b: &Board,
+    h: &History,
+    dpi: u32,
+    picker: Option<panel::Picker>,
+    buttons: bool,
+) -> (u32, u32, Vec<u8>) {
+    let catalog = picker.as_ref().map_or(0, |p| p.list.len());
+    let g = panel::geometry(b.cells.len(), catalog, dpi, picker.is_some());
     let (w, hh) = (g.w, g.h);
     let fonts = Fonts::new(theme::font_of(t, None), dpi, t.is_pixel());
     let grad = Gradient::new(t);
@@ -143,14 +159,14 @@ fn render(t: &Theme, phase: f64, now: f64, b: &Board, h: &History, dpi: u32) -> 
         hover: None,
         chart_at: None,
         layout: &layout,
-        picker: None,
+        picker,
         picker_scroll: 0,
         picker_btn: true,
         // Stills are the resting panel: the chart is a live pane, and a shot of it belongs to the
         // window test, not to the theme catalogue.
         chart: None,
-        chart_btn: false,
-        settings_btn: false,
+        chart_btn: buttons,
+        settings_btn: buttons,
         alert: None,
         alert_dots: &[],
         hollow_up: false,
@@ -774,6 +790,13 @@ pub fn write_wide(dir: &Path) -> Result<usize, String> {
     hist6.record(&b6, now);
     put(&mut n, "wide-192dpi-cards.png", render(t, 0.0, now, &b6, &hist6, 192))?;
     put(&mut n, "wide-192dpi-strip-24-rows2.png", crate::ui::strip_still(&b24.cells, b24.link, now, t, 192, 2, 3_600))?;
+    // The Ultra header buttons and the symbol picker, which the catalogue leaves off (see
+    // `render`): every third catalogue entry off the strip, the rest on.
+    put(&mut n, "wide-panel-buttons.png", render_panel(t, 0.0, now, &b6, &hist6, 96, None, true))?;
+    let catalog = crate::config::default_catalog();
+    let shown: Vec<bool> = (0..catalog.len()).map(|i| i % 3 != 2).collect();
+    let picker = panel::Picker { list: &catalog, shown: &shown };
+    put(&mut n, "wide-panel-picker.png", render_panel(t, 0.0, now, &b6, &hist6, 96, Some(picker), true))?;
     let bw = board_weekend(WEEKEND_NOW);
     let mut histw = History::new();
     histw.record(&bw, WEEKEND_NOW);
@@ -1074,6 +1097,8 @@ pub fn write_settings(dir: &Path) -> Result<usize, String> {
         case("settings-classic-symbols.png", false, theme::classic(), "midnight", Section::Symbols, 96, 100, false),
         case("settings-classic-display.png", false, theme::classic(), "midnight", Section::Display, 96, 100, false),
         case("settings-classic-system.png", false, theme::classic(), "midnight", Section::System, 96, 100, false),
+        case("settings-classic-about.png", false, theme::classic(), "midnight", Section::About, 96, 100, true),
+        case("settings-ultra-about-midnight-full.png", true, mid, "midnight", Section::About, 96, 100, true),
         case("settings-ultra-display-midnight.png", true, mid, "midnight", Section::Display, 96, 100, false),
         case("settings-ultra-display-midnight-full.png", true, mid, "midnight", Section::Display, 96, 100, true),
         case("settings-ultra-symbols-midnight-full.png", true, mid, "midnight", Section::Symbols, 96, 100, true),
