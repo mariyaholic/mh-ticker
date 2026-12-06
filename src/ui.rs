@@ -562,11 +562,11 @@ fn with_ui<R>(f: impl FnOnce(&mut Ui) -> R) -> Option<R> {
 /// How many catalogue entries the picker would draw. The classic build never draws it, so the
 /// count only has to be right when the picker exists.
 fn catalog_len(u: &Ui) -> usize {
-    if u.profile.ultra { config::menu_list(&u.cfg).len() } else { 0 }
+    if u.profile.is_ultra() { config::menu_list(&u.cfg).len() } else { 0 }
 }
 
 fn picker_open(u: &Ui) -> bool {
-    u.profile.ultra && u.pick_open
+    u.profile.is_ultra() && u.pick_open
 }
 
 /// What a click on card `clicked` does to the lock: the same card again unlocks it, any other card
@@ -643,7 +643,7 @@ fn settle_lock(selected: Option<&str>, labels: &[&str], chart_open: bool) -> Opt
 /// The locked card's row. Ultra only: the classic build has no chart to lock, so a click there still
 /// opens CNBC at once. Looked up by label every time, because rows come and go with the Symbols menu.
 fn selected_row(u: &Ui) -> Option<usize> {
-    if !u.profile.ultra {
+    if !u.profile.is_ultra() {
         return None;
     }
     let label = u.selected.as_deref()?;
@@ -714,7 +714,7 @@ fn read_contrast() -> Option<crate::contrast::SystemColours> {
 /// (geometry, fonts, hit tests, the scene) goes through here, which is why zoom 150 % at 96 DPI is
 /// the 144 DPI picture.
 fn pdpi(u: &Ui) -> u32 {
-    zoom::effective_dpi(u.dpi, u.cfg.zoom(u.profile.ultra))
+    zoom::effective_dpi(u.dpi, u.cfg.zoom(u.profile.is_ultra()))
 }
 
 fn panel_geo(u: &Ui) -> panel::Geo {
@@ -1081,7 +1081,7 @@ fn draw_panel(u: &mut Ui, dc: HDC, w: i32, h: i32) {
     // The background's loop position. Each palette carries its own cycle length, and the clock only
     // runs in Ultra: the classic build keeps the one look it shipped with, so it holds phase 0. It is
     // also read from the panel being open, so a collapsed strip never carries a moving timer.
-    let phase = if clock_runs(u.profile.ultra, motion_now(u), u.theme) {
+    let phase = if clock_runs(u.profile.is_ultra(), motion_now(u), u.theme) {
         let start = *u.anim.get_or_insert_with(Instant::now);
         (start.elapsed().as_secs_f64() / u.theme.cycle.unwrap_or(ANIM_CYCLE_S)) % 1.0
     } else {
@@ -1089,7 +1089,7 @@ fn draw_panel(u: &mut Ui, dc: HDC, w: i32, h: i32) {
     };
     let now = crate::source::now_s();
     // The locked symbol's alert levels, for the pane (Ultra: the classic build has no alerts menu).
-    let levels: Vec<f64> = if u.profile.ultra {
+    let levels: Vec<f64> = if u.profile.is_ultra() {
         selected_row(u)
             .and_then(|row| u.view.cells.get(row))
             .and_then(|c| u.cfg.alerts.iter().find(|a| a.label == c.label))
@@ -1110,7 +1110,7 @@ fn draw_panel(u: &mut Ui, dc: HDC, w: i32, h: i32) {
         String::new()
     };
     // A card with a level set carries a dot (Ultra only; with no alerts nothing is drawn).
-    let dots: Vec<bool> = if u.profile.ultra && !u.cfg.alerts.is_empty() {
+    let dots: Vec<bool> = if u.profile.is_ultra() && !u.cfg.alerts.is_empty() {
         u.view.cells.iter().map(|c| u.cfg.alerts.iter().any(|a| a.label == c.label && alerts::has_level(a))).collect()
     } else {
         Vec::new()
@@ -1129,8 +1129,8 @@ fn draw_panel(u: &mut Ui, dc: HDC, w: i32, h: i32) {
         pick_hover: u.pick_hover,
         chart_hover: u.chart_hover,
         gear_hover: u.gear_hover,
-        select: u.profile.ultra,
-        keys_hint: u.profile.ultra,
+        select: u.profile.is_ultra(),
+        keys_hint: u.profile.is_ultra(),
         selected: selected_row(u),
         open_hover: u.open_hover,
         hover: u.hover_at,
@@ -1138,11 +1138,11 @@ fn draw_panel(u: &mut Ui, dc: HDC, w: i32, h: i32) {
         layout: &u.chart_layout,
         picker: open.then(|| panel::Picker { list: &list, shown: &shown }),
         picker_scroll: u.picker_scroll,
-        picker_btn: u.profile.ultra,
-        chart_btn: u.profile.ultra,
-        settings_btn: u.profile.ultra,
+        picker_btn: u.profile.is_ultra(),
+        chart_btn: u.profile.is_ultra(),
+        settings_btn: u.profile.is_ultra(),
         alert_dots: &dots,
-        hollow_up: u.cfg.hollow(u.profile.ultra),
+        hollow_up: u.cfg.hollow(u.profile.is_ultra()),
         aim_snap: u.chart_key,
         // The chart shows the locked card and nothing else. It used to follow the pointer, which made
         // the pane change under the cursor on the way to it; a click is the one thing that moves it now.
@@ -1352,7 +1352,7 @@ fn hot_of(u: &Ui) -> panel::Hot {
 /// whole window. A moving background is drawn from the clock at paint time, so two partial paints of
 /// it would not match along their edge: it always repaints whole (it repaints every 100 ms anyway).
 fn hover_dirty(u: &Ui, g: &panel::Geo, was: &panel::Hot) -> Option<RECT> {
-    if clock_runs(u.profile.ultra, motion_now(u), u.theme) {
+    if clock_runs(u.profile.is_ultra(), motion_now(u), u.theme) {
         return None;
     }
     let pane = u.chart_layout.get().map(|l| RECT { left: l.pane.left, top: l.pane.top, right: l.pane.right, bottom: l.pane.bottom });
@@ -1863,7 +1863,7 @@ fn webhook_note(wp: usize) -> String {
 /// A request this one replaces in the slot (the worker had not taken it) is cancelled in the book, so
 /// its key can be asked for again.
 fn want_range(u: &mut Ui) {
-    if !u.profile.ultra || !u.chart || u.mode != Mode::Panel || u.range == Range::D1 {
+    if !u.profile.is_ultra() || !u.chart || u.mode != Mode::Panel || u.range == Range::D1 {
         return;
     }
     let Some(cell) = selected_row(u).and_then(|i| u.view.cells.get(i)) else { return };
@@ -1884,8 +1884,8 @@ fn want_range(u: &mut Ui) {
 /// could shorten a governed wait ends it now, through the feed's `kick`. State only: no window call,
 /// no I/O.
 fn sync_gov(u: &mut Ui) {
-    let set = u.cfg.governor(u.profile.ultra);
-    let armed = u.profile.ultra && alerts::armed(&u.cfg.alerts);
+    let set = u.cfg.governor(u.profile.is_ultra());
+    let armed = u.profile.is_ultra() && alerts::armed(&u.cfg.alerts);
     if let Ok(mut b) = u.board.lock() {
         let changed = b.gov != set || b.armed != armed;
         b.gov = set;
@@ -2014,7 +2014,7 @@ fn on_feed(hwnd: HWND) {
         // alert has already burnt its cooldown inside `check`.
         let mut deliver: Vec<(alerts::Fired, u64)> = Vec::new();
         let mut save = false;
-        if u.profile.ultra && !u.cfg.alerts.is_empty() {
+        if u.profile.is_ultra() && !u.cfg.alerts.is_empty() {
             let fired = alerts::check_with(&mut u.cfg, &u.view, now, &|label| u.hist.series_of(label));
             if !fired.is_empty() {
                 // Written after the closure: `with_ui` does no I/O.
@@ -2043,7 +2043,7 @@ fn on_feed(hwnd: HWND) {
         // What the feed tick can tell the user about alerts, without a timer: a span in which they
         // could not be checked (`watch`), and what a mute or quiet hours swallowed (`hush`).
         let mut notices = FeedNotices::default();
-        if u.profile.ultra {
+        if u.profile.is_ultra() {
             let (armed, fresh) = alerts::checkable(&u.cfg, &u.view, now);
             let interval = if u.view.governed_s > 0.0 { u.view.governed_s } else { u.cfg.poll_s };
             match u.watch.step(now, fresh, armed, watch::threshold(interval)) {
@@ -2282,13 +2282,13 @@ fn run_morph(hwnd: HWND, a: RECT, b: RECT, from: (HBITMAP, (i32, i32)), to: (HBI
 /// setting and Windows has animations off (`motion::frames`). Read fresh at each morph, outside any
 /// `with_ui` borrow, so a change made a moment ago already counts.
 fn morph_ms(full: f64) -> f64 {
-    let follow = with_ui(|u| u.cfg.follows_animation(u.profile.ultra)).unwrap_or(false);
+    let follow = with_ui(|u| u.cfg.follows_animation(u.profile.is_ultra())).unwrap_or(false);
     crate::motion::frames(follow, allow_motion()).ms(full)
 }
 
 /// Whether backgrounds may move: Windows allows animation, or this build was told not to follow it.
 fn motion_now(u: &Ui) -> bool {
-    u.motion || !u.cfg.follows_animation(u.profile.ultra)
+    u.motion || !u.cfg.follows_animation(u.profile.is_ultra())
 }
 
 /// The work area of the monitor `near` is on.
@@ -2383,7 +2383,7 @@ fn chart_state(u: &mut Ui, on: bool) {
         u.pick_open = false;
         // Nothing locked yet: lock the first card, so the pane opens on a chart instead of an
         // instruction. A second click on the locked card unlocks it again.
-        if u.profile.ultra && selected_row(u).is_none() {
+        if u.profile.is_ultra() && selected_row(u).is_none() {
             u.selected = u.view.cells.first().map(|c| c.label.clone());
         }
         want_range(u);
@@ -2615,7 +2615,7 @@ fn menu_at(hwnd: HWND, at: Option<(i32, i32)>, anchor: Option<(i32, i32)>) {
     clear_pending(hwnd);
     let Some((visible, top, status, open, ultra, picked)) = with_ui(|u| {
         let note = if u.view.note.is_empty() { theme::calm_name(u.view.link, u.view.calm(crate::source::now_s())) } else { u.view.note.clone() };
-        (u.cfg.strip_visible, u.cfg.topmost, note, u.mode != Mode::Strip, u.profile.ultra, u.pick_open)
+        (u.cfg.strip_visible, u.cfg.topmost, note, u.mode != Mode::Strip, u.profile.is_ultra(), u.pick_open)
     }) else {
         return;
     };
@@ -2986,13 +2986,13 @@ fn run_command(hwnd: HWND, cmd: usize, listed: Listed) {
         }
         c if ultra && (CMD_ZOOM..CMD_ZOOM + zoom::STEPS.len()).contains(&c) => apply_zoom(hwnd, zoom::STEPS[c - CMD_ZOOM]),
         CMD_ANIMATE => {
-            with_ui(|u| u.cfg.animate = Some(!u.cfg.follows_animation(u.profile.ultra)));
+            with_ui(|u| u.cfg.animate = Some(!u.cfg.follows_animation(u.profile.is_ultra())));
             save_cfg();
             sync_anim(hwnd);
             unsafe { InvalidateRect(hwnd, null(), 0) };
         }
         CMD_CONTRAST => {
-            with_ui(|u| u.cfg.contrast = Some(!u.cfg.follows_contrast(u.profile.ultra)));
+            with_ui(|u| u.cfg.contrast = Some(!u.cfg.follows_contrast(u.profile.is_ultra())));
             apply_theme(hwnd);
             save_cfg();
         }
@@ -3053,7 +3053,7 @@ fn run_command(hwnd: HWND, cmd: usize, listed: Listed) {
         }
         CMD_SLOW_QUIET | CMD_REST_LOCKED => {
             with_ui(|u| {
-                let now = u.cfg.governor(u.profile.ultra);
+                let now = u.cfg.governor(u.profile.is_ultra());
                 if cmd == CMD_SLOW_QUIET { u.cfg.slow_when_quiet = Some(!now.slow_when_quiet) } else { u.cfg.rest_when_locked = Some(!now.rest_when_locked) }
             });
             save_cfg();
@@ -3315,7 +3315,7 @@ struct ReachView {
 
 fn reach_view() -> ReachView {
     with_ui(|u| {
-        let ultra = u.profile.ultra;
+        let ultra = u.profile.is_ultra();
         ReachView {
             updown: u.cfg.updown_mode(ultra),
             hollow: u.cfg.hollow(ultra),
@@ -3602,7 +3602,7 @@ fn start_report(hwnd: HWND) {
         u.report_running = true;
         let facts = report::Facts {
             version: env!("CARGO_PKG_VERSION").to_string(),
-            build: if u.profile.ultra { "Ultra" } else { "Classic" }.to_string(),
+            build: if u.profile.is_ultra() { "Ultra" } else { "Classic" }.to_string(),
             dpi: u.dpi,
             placement: u.cfg.placement().label().to_string(),
             mode: if u.mode == Mode::Panel { "panel" } else { "strip" }.to_string(),
@@ -3932,7 +3932,7 @@ fn alert_at_price(hwnd: HWND, label: &str, suggest: Option<f64>) {
 fn pane_menu(hwnd: HWND, at: (i32, i32)) -> bool {
     let (x, y) = at;
     let Some((label, digits, price, alerted)) = with_ui(|u| {
-        if !u.profile.ultra || !u.chart || u.mode != Mode::Panel {
+        if !u.profile.is_ultra() || !u.chart || u.mode != Mode::Panel {
             return None;
         }
         let lay = u.chart_layout.get()?;
@@ -4020,7 +4020,7 @@ fn apply_rows(hwnd: HWND) {
         u.chart_at = None;
         u.chart_layout.set(None);
         u.open_hover = false;
-        if u.profile.ultra {
+        if u.profile.is_ultra() {
             let labels: Vec<&str> = u.view.cells.iter().map(|c| c.label.as_str()).collect();
             u.selected = settle_lock(u.selected.as_deref(), &labels, u.chart);
             // Series of symbols that left the strip go, in-flight fetches for them are dropped when
@@ -4279,7 +4279,7 @@ fn on_key(hwnd: HWND, vk: u32) -> bool {
             return None;
         }
         let row = selected_row(u);
-        let state = keys::State { ultra: u.profile.ultra, has_lock: row.is_some(), picker_open: picker_open(u), chart_open: u.chart };
+        let state = keys::State { ultra: u.profile.is_ultra(), has_lock: row.is_some(), picker_open: picker_open(u), chart_open: u.chart };
         let action = keys::map_shifted(vk, ctrl, shift, state)?;
         let n = u.view.cells.len();
         let symbol_of = |u: &Ui, i: usize| u.view.cells.get(i).and_then(|c| u.cfg.rows.iter().find(|r| r.label == c.label)).map(|r| r.symbol.clone());
@@ -4366,7 +4366,7 @@ fn on_key(hwnd: HWND, vk: u32) -> bool {
 fn sync_title(hwnd: HWND) {
     let next = with_ui(|u| {
         let locked = selected_row(u).and_then(|i| u.view.cells.get(i));
-        let name = spoken::window_name(u.profile.ultra, u.profile.title(), locked, &u.view.cells, u.view.link, crate::source::now_s())?;
+        let name = spoken::window_name(u.profile.is_ultra(), u.profile.title(), locked, &u.view.cells, u.view.link, crate::source::now_s())?;
         (name != u.title_set).then(|| {
             u.title_set = name.clone();
             name
@@ -4459,7 +4459,7 @@ fn scroll_picker(hwnd: HWND, delta: i32) {
 /// no repaint can be left using the previous palette's brush or font.
 fn apply_theme(hwnd: HWND) {
     let Some((icon, tip)) = with_ui(|u| {
-        let (t, face) = selected_look_with(&u.cfg, u.profile.ultra, u.system.as_ref());
+        let (t, face) = selected_look_with(&u.cfg, u.profile.is_ultra(), u.system.as_ref());
         if std::ptr::eq(u.theme, t) && face == u.face {
             return None;
         }
@@ -4503,7 +4503,7 @@ fn apply_theme(hwnd: HWND) {
 /// strip showing, `expand` does the same on its next open.
 fn apply_zoom(hwnd: HWND, pct: u32) {
     let open = with_ui(|u| {
-        if u.cfg.zoom(u.profile.ultra) == pct {
+        if u.cfg.zoom(u.profile.is_ultra()) == pct {
             return None;
         }
         u.cfg.panel_zoom = zoom::to_saved(pct);
@@ -4577,7 +4577,7 @@ fn allow_motion() -> bool {
 /// Start or stop the animation timer to match what is on screen: only an open panel running an
 /// animated theme needs one, so the strip and every still theme pay nothing for it.
 fn sync_anim(hwnd: HWND) {
-    let on = with_ui(|u| u.mode == Mode::Panel && clock_runs(u.profile.ultra, motion_now(u), u.theme))
+    let on = with_ui(|u| u.mode == Mode::Panel && clock_runs(u.profile.is_ultra(), motion_now(u), u.theme))
         .unwrap_or(false);
     unsafe {
         if on {
@@ -4864,7 +4864,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
             }
             let Some((mode, dock, ultra, header, btn, pick_btn, chart_btn, gear_btn)) = with_ui(|u| {
                 let g = panel_geo(u);
-                (u.mode, u.cfg.placement() != Placement::Floating, u.profile.ultra, g.header, g.btn, g.pick_btn, g.chart_btn, g.gear_btn)
+                (u.mode, u.cfg.placement() != Placement::Floating, u.profile.is_ultra(), g.header, g.btn, g.pick_btn, g.chart_btn, g.gear_btn)
             }) else {
                 return HTCLIENT as LRESULT;
             };
@@ -4934,23 +4934,23 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
                 };
                 match u.mode {
                     Mode::Strip if u.cfg.placement() != Placement::Floating => {
-                        let hit = if u.profile.ultra { keys::slot_at(&u.frame.slots, x, y) } else { None };
+                        let hit = if u.profile.is_ultra() { keys::slot_at(&u.frame.slots, x, y) } else { None };
                         match hit.and_then(|i| u.view.cells.get(i)) {
                             Some(c) => Act::ExpandLock(c.label.clone()),
                             None => Act::Expand,
                         }
                     }
                     Mode::Panel if panel::in_rect(&g.btn, x, y) => Act::Collapse,
-                    Mode::Panel if u.profile.ultra && panel::in_rect(&g.gear_btn, x, y) => Act::Settings,
-                    Mode::Panel if u.profile.ultra && panel::in_rect(&g.pick_btn, x, y) => Act::TogglePicker,
-                    Mode::Panel if u.profile.ultra && panel::in_rect(&g.chart_btn, x, y) => Act::ToggleChart,
+                    Mode::Panel if u.profile.is_ultra() && panel::in_rect(&g.gear_btn, x, y) => Act::Settings,
+                    Mode::Panel if u.profile.is_ultra() && panel::in_rect(&g.pick_btn, x, y) => Act::TogglePicker,
+                    Mode::Panel if u.profile.is_ultra() && panel::in_rect(&g.chart_btn, x, y) => Act::ToggleChart,
                     // The zone name is inside the pane, which is beside the cards, never over them; it
                     // is still answered before the card hit test so no later arm can claim the click.
                     // The button's rectangle is empty unless the pane drew it, so a stale button cannot be hit.
-                    Mode::Panel if u.profile.ultra && u.chart && u.chart_layout.get().is_some_and(|l| l.zone_btn.contains(x, y)) => Act::Zone,
+                    Mode::Panel if u.profile.is_ultra() && u.chart && u.chart_layout.get().is_some_and(|l| l.zone_btn.contains(x, y)) => Act::Zone,
                     // The range tabs are on the pane's second header line, answered from the stored layout
                     // like the zone button: the layout exists only while the pane drew a card.
-                    Mode::Panel if u.profile.ultra && u.chart && u.chart_layout.get().and_then(|l| l.tab_at(x, y)).is_some() => {
+                    Mode::Panel if u.profile.is_ultra() && u.chart && u.chart_layout.get().and_then(|l| l.tab_at(x, y)).is_some() => {
                         match u.chart_layout.get().and_then(|l| l.tab_at(x, y)).and_then(|i| Range::ALL.get(i)) {
                             Some(rg) => Act::Range(*rg),
                             None => Act::Nothing,
@@ -4976,7 +4976,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
                     // follows, and the page is a button away); the classic build has no chart to lock,
                     // so its click still opens CNBC at once.
                     Mode::Panel => match panel::card_at(&g, u.view.cells.len(), x, y) {
-                        Some(i) if u.profile.ultra => match u.view.cells.get(i) {
+                        Some(i) if u.profile.is_ultra() => match u.view.cells.get(i) {
                             Some(c) => Act::Select(c.label.clone()),
                             None => Act::Nothing,
                         },
@@ -5037,13 +5037,13 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
                 let g = panel_geo(u);
                 let at = panel::hit(&g, u.view.cells.len(), pdpi(u), x, y, now).map(snap).unwrap_or(away);
                 let btn = panel::in_rect(&g.btn, x, y);
-                let pick = u.profile.ultra && panel::in_rect(&g.pick_btn, x, y);
-                let chart_btn = u.profile.ultra && panel::in_rect(&g.chart_btn, x, y);
-                let gear = u.profile.ultra && panel::in_rect(&g.gear_btn, x, y);
+                let pick = u.profile.is_ultra() && panel::in_rect(&g.pick_btn, x, y);
+                let chart_btn = u.profile.is_ultra() && panel::in_rect(&g.chart_btn, x, y);
+                let gear = u.profile.is_ultra() && panel::in_rect(&g.gear_btn, x, y);
                 let open = panel::open_btn_at(&g, selected_row(u), pdpi(u), x, y);
                 // Answered from the layout the last paint stored, so it cannot disagree with the pixels.
                 let band = (CHART_Y_BAND * pdpi(u) as i32 / 96).max(1);
-                let aim = if u.profile.ultra && u.chart { u.chart_layout.get().and_then(|l| l.pointer_at(x, y, band)) } else { None };
+                let aim = if u.profile.is_ultra() && u.chart { u.chart_layout.get().and_then(|l| l.pointer_at(x, y, band)) } else { None };
                 let track = arm_leave(&mut u.tracking);
                 let was = hot_of(u);
                 // A keyed crosshair is taken back by any pointer move: the first move forgets it and
@@ -5113,7 +5113,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
         WM_KEYDOWN if [VK_PRIOR as usize, VK_NEXT as usize, VK_HOME as usize, VK_END as usize].contains(&wp) => {
             // W3 J6: on Ultra with cards, Home and End lock the first and last card (and scroll to it);
             // everywhere else, and for PgUp and PgDn, they page the body as in 1.8.
-            let edge = with_ui(|u| if u.mode == Mode::Panel { keys::edge(wp as u32, u.profile.ultra, u.view.cells.len()) } else { None }).flatten();
+            let edge = with_ui(|u| if u.mode == Mode::Panel { keys::edge(wp as u32, u.profile.is_ultra(), u.view.cells.len()) } else { None }).flatten();
             if let Some(last) = edge {
                 lock_edge(hwnd, last);
                 return 0;
@@ -5123,7 +5123,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
             scroll_picker(hwnd, delta);
             0
         }
-        WM_CHAR if with_ui(|u| u.mode == Mode::Panel && keys::opens_find(wp as u32, u.profile.ultra, GetKeyState(VK_CONTROL as i32) < 0)).unwrap_or(false) => {
+        WM_CHAR if with_ui(|u| u.mode == Mode::Panel && keys::opens_find(wp as u32, u.profile.is_ultra(), GetKeyState(VK_CONTROL as i32) < 0)).unwrap_or(false) => {
             find_card(hwnd);
             0
         }
@@ -5153,7 +5153,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
                 let ctrl = GetKeyState(VK_CONTROL as i32) < 0;
                 with_ui(|u| {
                     let row = selected_row(u);
-                    let state = keys::State { ultra: u.profile.ultra, has_lock: row.is_some(), picker_open: picker_open(u), chart_open: u.chart };
+                    let state = keys::State { ultra: u.profile.is_ultra(), has_lock: row.is_some(), picker_open: picker_open(u), chart_open: u.chart };
                     match (u.mode == Mode::Panel).then(|| keys::map(keys::VK_APPS, ctrl, state)).flatten() {
                         Some(keys::Action::CardMenu) => card_centre(u, row?),
                         _ => None,
@@ -5218,7 +5218,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
                 // The recorded frames are in the old scale's pixels and could never match again.
                 u.chart_grew = None;
                 u.font = make_font(&u.cfg, dpi);
-                u.fonts = u.fonts.take().map(|_| panel::Fonts::new(u.face, zoom::effective_dpi(dpi, u.cfg.zoom(u.profile.ultra)), u.theme.is_pixel()));
+                u.fonts = u.fonts.take().map(|_| panel::Fonts::new(u.face, zoom::effective_dpi(dpi, u.cfg.zoom(u.profile.is_ultra())), u.theme.is_pixel()));
                 (u.mode == Mode::Panel).then(|| panel_geo(u))
             })
             .flatten();
@@ -5318,20 +5318,20 @@ pub fn run(cfg: Config, board: Arc<Mutex<Board>>) {
         // The UI owns the poll cadence: the feed reads it from the board each pass.
         if let Ok(mut b) = board.lock() {
             b.poll_s = cfg.poll_s;
-            b.gov = cfg.governor(profile.ultra);
-            b.armed = profile.ultra && alerts::armed(&cfg.alerts);
+            b.gov = cfg.governor(profile.is_ultra());
+            b.armed = profile.is_ultra() && alerts::armed(&cfg.alerts);
             b.set_fallback(cfg.fallback_enabled);
         }
         let view = board.lock().map(|b| b.clone()).unwrap_or_else(|_| Board::new(&cfg.rows));
         let system = read_contrast();
-        let (theme, _) = selected_look_with(&cfg, profile.ultra, system.as_ref());
+        let (theme, _) = selected_look_with(&cfg, profile.is_ultra(), system.as_ref());
         let ui = Ui {
             hwnd,
             profile,
             font: make_font(&cfg, dpi),
             bg: CreateSolidBrush(theme.bg),
             theme,
-            face: face_of(theme, &cfg, profile.ultra),
+            face: face_of(theme, &cfg, profile.is_ultra()),
             grad: Gradient::new(theme),
             icon: make_icon(theme::link_color(theme, Link::Down), false),
             icon_link: Some((Link::Down, Calm::No, false)),
@@ -5358,7 +5358,7 @@ pub fn run(cfg: Config, board: Arc<Mutex<Board>>) {
             chart_key: false,
             title_set: String::new(),
             chart_layout: std::cell::Cell::new(None),
-            range: if profile.ultra { Range::from_saved(cfg.chart_range.as_deref()) } else { Range::D1 },
+            range: if profile.is_ultra() { Range::from_saved(cfg.chart_range.as_deref()) } else { Range::D1 },
             book: ranges::Book::new(),
             undo: undo::Undo::default(),
             range_slots: Arc::new(Mutex::new(ranges::Slots::default())),
@@ -5417,7 +5417,7 @@ pub fn run(cfg: Config, board: Arc<Mutex<Board>>) {
         // result is not a feed update. Only Ultra has a chart to ask for a range, so Classic does not
         // carry the thread: nothing would ever be put in its slot.
         #[cfg(any(feature = "ultra", test))]
-        if profile.ultra {
+        if profile.is_ultra() {
             crate::source::spawn_ranges(range_slots, Box::new(move || {
                 PostMessageW(target as HWND, WM_RANGE, 0, 0);
             }));
@@ -5669,7 +5669,17 @@ mod tests {
         let theme = theme::classic();
         Ui {
             hwnd: null_mut(),
-            profile: if ultra { Profile::ultra() } else { Profile::classic() },
+            profile: {
+                #[cfg(feature = "ultra")]
+                {
+                    if ultra { Profile::ultra() } else { Profile::classic() }
+                }
+                #[cfg(not(feature = "ultra"))]
+                {
+                    let _ = ultra;
+                    Profile::classic()
+                }
+            },
             font: null_mut(),
             bg: null_mut(),
             theme,

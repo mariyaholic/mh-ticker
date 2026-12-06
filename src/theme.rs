@@ -162,9 +162,8 @@ pub struct Theme {
     pub contrast: bool,
 }
 
-/// Build one catalogue theme from its 13 colours in fixed order: bg, bg_to, bg_mid, card, label,
-/// price, dim, up, down, amber, guide, btn, accent. The catalogue below is one call per palette so
-/// a whole theme reads on two lines; `ALL` order and the values are unchanged.
+/// Build a theme from its metadata and 13 colours.
+/// The colour order is bg, bg_to, bg_mid, card, label, price, dim, up, down, amber, guide, btn, accent.
 #[allow(clippy::too_many_arguments)]
 const fn theme_of(
     name: &'static str,
@@ -199,7 +198,7 @@ const fn theme_of(
 
 // ---------------------------------------------------------------- basic: one solid fill
 
-/// Today's look, byte for byte. The classic build uses only this.
+/// The Classic and default dark palette, with `dim` held to the 4.5 contrast floor.
 pub const MIDNIGHT: Theme = theme_of("midnight", "the original dark", Kind::Flat, Some(16.0), "Bahnschrift", [rgb(18, 20, 24), rgb(23, 26, 33), rgb(15, 17, 21), rgb(28, 31, 37), rgb(140, 148, 160), rgb(235, 238, 242), rgb(129, 136, 147), rgb(80, 200, 120), rgb(235, 90, 90), rgb(240, 180, 60), rgb(52, 56, 64), rgb(52, 57, 66), rgb(150, 120, 255)]);
 
 #[cfg(feature = "ultra")]
@@ -287,8 +286,7 @@ const C64: Theme = theme_of("c64", "breadbin blue", Kind::Pixel, Some(9.0), "Fix
 #[cfg(feature = "ultra")]
 const PC98: Theme = theme_of("pc98", "PC-98, gold accent", Kind::Pixel, Some(8.0), "MS Gothic", [rgb(6, 6, 10), rgb(0, 0, 4), rgb(3, 3, 7), rgb(20, 20, 30), rgb(170, 170, 170), rgb(255, 255, 255), rgb(127, 127, 135), rgb(85, 255, 85), rgb(255, 85, 85), rgb(255, 205, 90), rgb(60, 60, 80), rgb(40, 40, 60), rgb(255, 205, 90)]);
 
-/// The whole catalogue, in menu order: basic, gradients, animated, retro.
-/// The whole catalogue in the Ultra build; the lean Classic build links the classic palette only.
+/// The Ultra catalogue in menu order (basic, gradients, animated, retro).
 #[cfg(feature = "ultra")]
 pub const ALL: [Theme; 26] = [
     MIDNIGHT, INK, SLATE, MOSS, OXBLOOD, TAUPE, PAPER, SAND, MONO, //

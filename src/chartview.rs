@@ -1809,8 +1809,8 @@ mod tests {
     fn tab_at_finds_the_tab_under_the_pointer() {
         let mut l = layout_for(300, 20, 96);
         // Six adjacent rectangles, 10 px wide.
-        for i in 0..6 {
-            l.tabs[i] = Rect::new(i as i32 * 10, 0, i as i32 * 10 + 10, 10);
+        for (i, tab) in l.tabs.iter_mut().enumerate() {
+            *tab = Rect::new(i as i32 * 10, 0, i as i32 * 10 + 10, 10);
         }
         for i in 0..6 {
             let x = i as i32 * 10;
@@ -1821,8 +1821,8 @@ mod tests {
         assert_eq!(l.tab_at(5, 10), None, "below the tabs");
         assert_eq!(l.tab_at(-1, 5), None, "left of the first tab");
         // With a gap between them, the gap belongs to no tab.
-        for i in 0..6 {
-            l.tabs[i] = Rect::new(i as i32 * 12, 0, i as i32 * 12 + 10, 10);
+        for (i, tab) in l.tabs.iter_mut().enumerate() {
+            *tab = Rect::new(i as i32 * 12, 0, i as i32 * 12 + 10, 10);
         }
         assert_eq!(l.tab_at(10, 5), None, "the gap");
         assert_eq!(l.tab_at(12, 5), Some(1));

@@ -4,6 +4,10 @@
 //! chart is a live pane. It exists so the painter can be reviewed when the feed is closed or
 //! blocked:
 //!
+//! This example requires `shots` and `ultra`. The default features enable `ultra`, so
+//! `--features shots` works with defaults. With defaults disabled, use
+//! `--no-default-features --features "shots ultra"`.
+//!
 //! ```text
 //! cargo run --release --example chart --features shots -- shots-chart/ midnight 96 1488
 //! cargo run --release --example chart --features shots -- shots-chart/ midnight 96 1488 4   # lock card 4

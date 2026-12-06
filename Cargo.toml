@@ -7,9 +7,9 @@ license = "MIT"
 repository = "https://github.com/mariyaholic/mh-ticker"
 authors = ["mariyaholic"]
 
-# One library, two products. `src/` is the shared engine; `src/bin/` holds the two entries.
-# MH_Ticker keeps its name and its look; MH_Ticker_Ultra is where the aesthetics live.
-# Both get every correctness and network fix, because both link the same engine.
+# Classic (MH_Ticker.exe) and Ultra (MH_Ticker_Ultra.exe) share the engine in `src/`.
+# Build lean Classic for release and verification with `--no-default-features --bin MH_Ticker`.
+# Ultra requires the `ultra` feature, which Cargo enables by default.
 [lib]
 name = "mh_ticker"
 path = "src/lib.rs"
@@ -21,9 +21,10 @@ path = "src/bin/classic.rs"
 [[bin]]
 name = "MH_Ticker_Ultra"
 path = "src/bin/ultra.rs"
+required-features = ["ultra"]
 
-# The screenshot renderer, and only it, needs a PNG encoder. It is a feature, not a dependency of
-# the product: neither binary links `png` because neither enables `shots`. Run it with
+# All six screenshot examples require `shots` and `ultra`. With default features enabled,
+# `--features shots` supplies the PNG encoder and `ultra` is already enabled. Run the renderer with
 #     cargo run --release --example shots --features shots -- shots/
 [[example]]
 name = "shots"
@@ -59,10 +60,9 @@ required-features = ["shots", "ultra"]
 
 [features]
 default = ["ultra"]
-# The Ultra product surface (alerts, theme catalogue, chart pane). Off in the Classic build:
-#     cargo build --release --no-default-features --bin MH_Ticker
-# The shipped release workflow builds both exes from the default feature set today, so Classic
-# stays a runtime profile there; the lean Classic image is the opt-in build above.
+# Required for MH_Ticker_Ultra.exe and enabled by default. It includes alerts, the theme
+# catalogue and the chart pane. The lean release and verify build of MH_Ticker.exe uses
+# `--no-default-features --bin MH_Ticker`.
 ultra = []
 shots = ["dep:png"]
 

@@ -9,7 +9,9 @@
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Mutex, OnceLock};
+use std::sync::Mutex;
+#[cfg(feature = "ultra")]
+use std::sync::OnceLock;
 
 /// The strip, dock grid and panel stay readable up to this many symbols.
 pub const MAX_ROWS: usize = 24;
@@ -39,15 +41,22 @@ impl Profile {
         Self { id: "MH_Ticker_Ultra", config_file: "config_ultra.json", ultra: true }
     }
 
-    /// Without the `ultra` feature there is no Ultra code to run, so the Ultra entry point is the
-    /// classic profile (the opt-in lean Classic build is the only no-`ultra` build).
-    #[cfg(not(feature = "ultra"))]
-    pub const fn ultra() -> Self {
-        Self::classic()
+    /// Whether this build/profile includes Ultra surface. Constant-folded to `false` when the
+    /// `ultra` feature is off, so LLVM drops unreachable Ultra branches from the lean binary.
+    #[inline(always)]
+    pub const fn is_ultra(self) -> bool {
+        #[cfg(feature = "ultra")]
+        {
+            self.ultra
+        }
+        #[cfg(not(feature = "ultra"))]
+        {
+            false
+        }
     }
 
     pub fn title(self) -> &'static str {
-        if self.ultra { "MH Ticker Ultra" } else { "MH Ticker" }
+        if self.is_ultra() { "MH Ticker Ultra" } else { "MH Ticker" }
     }
 
     pub fn folder(self) -> PathBuf {
@@ -58,14 +67,25 @@ impl Profile {
 
 /// Set once at launch by `mh_ticker::launch`. Every path and mutex below reads it, so no call
 /// site has to thread the profile through.
+#[cfg(feature = "ultra")]
 static PROFILE: OnceLock<Profile> = OnceLock::new();
 
+#[cfg(feature = "ultra")]
 pub fn init(p: Profile) {
     let _ = PROFILE.set(p);
 }
 
+#[cfg(not(feature = "ultra"))]
+pub fn init(_p: Profile) {}
+
+#[cfg(feature = "ultra")]
 pub fn profile() -> Profile {
     *PROFILE.get_or_init(Profile::classic)
+}
+
+#[cfg(not(feature = "ultra"))]
+pub fn profile() -> Profile {
+    Profile::classic()
 }
 
 /// Where the strip sits (the Position choice on the settings window's Display page).

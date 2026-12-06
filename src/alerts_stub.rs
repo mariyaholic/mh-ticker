@@ -1,11 +1,10 @@
-//! Lean-build stand-in for `alerts` (compiled only without the `ultra` feature).
+//! Alert API for lean Classic builds.
 //!
-//! The Classic build never checks, fires or posts alerts: every call site sits behind the runtime
-//! `profile.ultra` checks, which are always false here. This module keeps those call sites
-//! compiling with the same types and the same pure reads (levels, silence, log, formatting) as
-//! `alerts.rs`; the engine functions (`check_with`, `spawn_post`, `balloon`, `accept_webhook`,
-//! `overview`) return the empty answer and are unreachable. The webhook machinery (`retry`,
-//! the post threads) is not linked in this build at all.
+//! This module copies the alert types, `Log`, the preset and quiet-hour tables, and their helpers
+//! from `alerts.rs`, including `local_hhmm`, `checkable`, `PRESETS`, `preset_level`, and `describe`.
+//! `check_with` and `overview` return empty lists, and `far_level_question` returns `None`.
+//! `parse_level_why`, `side_of`, and `accept_webhook` return errors.
+//! `balloon`, `webhook_changed`, and `wait_for_posts` do nothing. `spawn_post` returns `false`.
 
 use crate::config::{Alert, Config};
 use crate::model::{fmt_price, Board};
