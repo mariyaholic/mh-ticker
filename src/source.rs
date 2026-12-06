@@ -10,7 +10,9 @@
 
 use crate::config::{Config, Row};
 use crate::model::{resolve, Bar, Board, Link, Quote};
-use crate::ranges::{Done, Series, Slots};
+use crate::ranges::Series;
+#[cfg(any(feature = "ultra", test))]
+use crate::ranges::{Done, Slots};
 use serde_json::Value;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -294,6 +296,7 @@ pub fn parse_series(v: &Value, now: f64) -> Series {
 ///   a request that never answers.
 /// * If the thread cannot be started nothing ever answers; the book presumes each request lost after
 ///   two minutes and the pane keeps saying "loading". It is not worth a message box.
+#[cfg(any(feature = "ultra", test))]
 pub fn spawn_ranges(slots: Arc<Mutex<Slots>>, notify: Box<dyn Fn() + Send + Sync>) {
     let _ = thread::Builder::new().name("ranges".into()).spawn(move || {
         let mut client: Option<Client> = None;
@@ -507,6 +510,7 @@ impl Client {
 
     /// One range file of one symbol, parsed (see [`parse_series`]). `file` is one of the constants
     /// from `ranges::Range::file`, never text from a response.
+    #[cfg(any(feature = "ultra", test))]
     pub fn chart_file(&self, symbol: &str, file: &str) -> Result<Series, String> {
         let url = format!("{CHARTS_DIR}{file}?symbol={}", encode(symbol));
         Ok(parse_series(&self.get_within(&url, Some(BARS_TIMEOUT))?, now_s()))

@@ -5393,6 +5393,7 @@ pub fn run(cfg: Config, board: Arc<Mutex<Board>>) {
             system,
         };
         let (icon, tip) = (ui.icon, tooltip(&ui.view, None));
+        #[cfg(any(feature = "ultra", test))]
         let range_slots = ui.range_slots.clone();
         UI.with(|c| *c.borrow_mut() = Some(ui));
 
@@ -5415,6 +5416,7 @@ pub fn run(cfg: Config, board: Arc<Mutex<Board>>) {
         // Its own worker and message: `spawn`'s signature is shared with other packages, and a range
         // result is not a feed update. Only Ultra has a chart to ask for a range, so Classic does not
         // carry the thread: nothing would ever be put in its slot.
+        #[cfg(any(feature = "ultra", test))]
         if profile.ultra {
             crate::source::spawn_ranges(range_slots, Box::new(move || {
                 PostMessageW(target as HWND, WM_RANGE, 0, 0);
