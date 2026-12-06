@@ -9,6 +9,7 @@
 //! Also here, moved from `panel.rs` unchanged apart from the time-zone argument: `candle_metrics`,
 //! `nice_ticks`, `tick_interval`, `fitted`, `fold`, `clock`.
 
+#[cfg(any(feature = "ultra", test))]
 use crate::model::Bar;
 
 /// A pixel rectangle, `right` and `bottom` exclusive (the same convention as Win32 `RECT`).
@@ -21,6 +22,7 @@ pub struct Rect {
 }
 
 impl Rect {
+    #[cfg(any(feature = "ultra", test))]
     pub fn new(left: i32, top: i32, right: i32, bottom: i32) -> Self {
         Rect { left, top, right, bottom }
     }
@@ -49,11 +51,13 @@ impl Zone {
     }
 
     /// Seconds east of UTC at the UTC instant `t`.
+    #[cfg(any(feature = "ultra", test))]
     pub fn at(&self, t: f64) -> i32 {
         if t >= self.change_at { self.after } else { self.before }
     }
 
     /// The offset the series started on (the one a daily series and the header use).
+    #[cfg(any(feature = "ultra", test))]
     pub fn first(&self) -> i32 {
         self.before
     }
@@ -97,6 +101,7 @@ pub struct Pointer {
     /// The pointer's x in pane pixels. A later frame can fold the candles differently, so the painter
     /// answers the candle again from this point (see [`settle_aim`]) instead of trusting `bar`. It is
     /// left out of the comparison: a move inside one candle's slot is still nothing to repaint.
+    #[cfg_attr(not(feature = "ultra"), allow(dead_code))]
     pub x: i32,
     /// For a crosshair set by key: the start of its candle in UTC seconds, filled in by the painter
     /// from the frame it first drew the crosshair on. A refold then keeps the crosshair on that candle.
@@ -117,6 +122,7 @@ impl Eq for Pointer {}
 /// (more bars, a coarser bucket, a new scale) cannot leave it on another candle. A keyed one names the
 /// candle that holds its start time, and is dropped when that candle is gone; before it has a time
 /// (its first frame) it names its index.
+#[cfg(any(feature = "ultra", test))]
 pub fn settle_aim(p: Pointer, key: bool, lay: &Layout, start_of: impl Fn(usize) -> i64) -> Option<Pointer> {
     if lay.bars == 0 {
         return None;
@@ -225,6 +231,7 @@ impl Layout {
 
     /// The pixel row the time axis hangs from: the bottom of the volume strip when there is one,
     /// else the bottom of the plot.
+    #[cfg(any(feature = "ultra", test))]
     pub fn base(&self) -> i32 {
         self.vol.map_or(self.plot.bottom, |v| v.bottom)
     }
@@ -270,12 +277,14 @@ pub fn positive(v: Option<f64>) -> Option<f64> {
 
 /// `price` if it lies inside the window `[lo, hi]` (both ends inclusive) and is finite, else `None`.
 /// The painter draws a reference line (previous close, day high, day low) only for `Some`.
+#[cfg(any(feature = "ultra", test))]
 pub fn in_window(price: Option<f64>, lo: f64, hi: f64) -> Option<f64> {
     price.filter(|p| p.is_finite() && *p >= lo && *p <= hi)
 }
 
 /// Where the locked symbol's alert levels go on one frame of the pane.
 #[derive(Clone, Debug, Default, PartialEq)]
+#[cfg(any(feature = "ultra", test))]
 pub struct LevelMarks {
     /// The levels inside the price window (`in_window`), each with its pixel row (`Layout::y_of`), in
     /// the order given. Drawn as a dashed line across the plot with the price at its right end.
@@ -289,6 +298,7 @@ pub struct LevelMarks {
 
 /// Place alert `levels` on the frame `lay` describes. A level that is not positive and finite is
 /// skipped (it can never trip). The painter draws exactly what this returns.
+#[cfg(any(feature = "ultra", test))]
 pub fn level_marks(lay: &Layout, levels: &[f64]) -> LevelMarks {
     let mut out = LevelMarks::default();
     for &p in levels.iter().filter(|p| p.is_finite() && **p > 0.0) {
@@ -309,6 +319,7 @@ pub fn level_marks(lay: &Layout, levels: &[f64]) -> LevelMarks {
 /// `(c_last - o_first) / o_first * 100`. `None` for no bars, and, by P2's rule (`bar_change_pct`), for a
 /// first open that is zero or not finite, or a last close that is not finite: a number built on those
 /// would be nonsense, so the header shows none rather than one.
+#[cfg(any(feature = "ultra", test))]
 pub fn range_change(bars: &[Bar]) -> Option<f64> {
     let (first, last) = (bars.first()?, bars.last()?);
     bar_change_pct(&Bar { c: last.c, ..*first })
@@ -317,6 +328,7 @@ pub fn range_change(bars: &[Bar]) -> Option<f64> {
 /// The header's range change: `5Y +182 %`, `1M -3.4 %`, `6M +0.52 %`. The label, a space, the signed
 /// percent with a space before the sign of the percent (two decimals under 10 %, one under 100 %, none
 /// from 100 %), so a huge move stays short. A zero change is `+0.00 %`.
+#[cfg(any(feature = "ultra", test))]
 pub fn range_change_text(label: &str, pct: f64) -> String {
     // The thresholds sit where the rounded text changes length (9.995 prints as 10.00).
     let decimals = if pct.abs() < 9.995 { 2 } else if pct.abs() < 99.95 { 1 } else { 0 };
@@ -326,6 +338,7 @@ pub fn range_change_text(label: &str, pct: f64) -> String {
 /// The highest high and the lowest low among the bars on screen, as `((index, price), (index, price))`
 /// (the first bar that holds each). Bars with a non-finite high or low are skipped. `None` for no usable
 /// bar, and when the high does not exceed the low (one flat bar, or all flat): there is nothing to mark.
+#[cfg(any(feature = "ultra", test))]
 pub fn extremes(bars: &[Bar]) -> Option<((usize, f64), (usize, f64))> {
     let mut hi: Option<(usize, f64)> = None;
     let mut lo: Option<(usize, f64)> = None;
@@ -343,6 +356,7 @@ pub fn extremes(bars: &[Bar]) -> Option<((usize, f64), (usize, f64))> {
 }
 
 /// Do two rectangles share any pixel?
+#[cfg(any(feature = "ultra", test))]
 pub fn overlaps(a: Rect, b: Rect) -> bool {
     a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
 }
@@ -353,6 +367,7 @@ pub fn overlaps(a: Rect, b: Rect) -> bool {
 /// right; then beside it, left and right; then on the other side. `None` when nowhere fits, and then
 /// the painter draws the marker without its text. Never returns a rectangle that leaves `bounds` or
 /// touches `avoid`.
+#[cfg(any(feature = "ultra", test))]
 pub fn place_label(anchor: (i32, i32), size: (i32, i32), above: bool, bounds: Rect, avoid: &[Rect], gap: i32) -> Option<Rect> {
     let (x, y) = anchor;
     let (w, h) = size;
@@ -379,6 +394,7 @@ pub fn place_label(anchor: (i32, i32), size: (i32, i32), above: bool, bounds: Re
 /// `bars[i].dt - bars[i - 1].dt > 1.5 * bucket_s`. Bars are in time order; `bars` are the folded
 /// candles, so a candle's `dt` is already on a bucket boundary. Empty for fewer than two bars or a
 /// non-positive/NaN bucket. The painter draws a faint dotted line half a slot left of each index.
+#[cfg(any(feature = "ultra", test))]
 pub fn gaps(bars: &[Bar], bucket_s: f64) -> Vec<usize> {
     // A zero, negative or NaN bucket would make every step look like a break: refuse it.
     if !(bucket_s > 0.0 && bucket_s.is_finite()) {
@@ -393,6 +409,7 @@ pub fn gaps(bars: &[Bar], bucket_s: f64) -> Vec<usize> {
 }
 
 /// The candle's own change in percent, `(c - o) / o * 100`; `None` when `o` is zero or not finite.
+#[cfg(any(feature = "ultra", test))]
 pub fn bar_change_pct(b: &Bar) -> Option<f64> {
     let (o, c) = (b.o as f64, b.c as f64);
     if !o.is_finite() || o == 0.0 {
@@ -412,12 +429,14 @@ pub fn bar_change_pct(b: &Bar) -> Option<f64> {
 /// `compact`: `"13:35  C 4,150.80  +0.01%"` (time, close, change), for a pane too narrow for the full
 /// line. `fmt` formats a price the way the axis does (the caller passes `fmt_price` with its digits).
 #[cfg(test)]
+#[cfg(any(feature = "ultra", test))]
 pub fn readout(b: &Bar, t0: f64, tz_offset_s: i32, fmt: &dyn Fn(f64) -> String, compact: bool) -> String {
     readout_with(b, t0, tz_offset_s, fmt, compact, Stamp::Clock)
 }
 
 /// How the legend names a candle's moment.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg(any(feature = "ultra", test))]
 pub enum Stamp {
     /// `13:35`: the 1D pane, as it always was.
     Clock,
@@ -428,6 +447,7 @@ pub enum Stamp {
 }
 
 /// [`readout`] with the moment named by `stamp` instead of always the clock.
+#[cfg(any(feature = "ultra", test))]
 pub fn readout_with(b: &Bar, t0: f64, tz: impl Into<Zone>, fmt: &dyn Fn(f64) -> String, compact: bool, stamp: Stamp) -> String {
     let change = bar_change_pct(b).map(|p| format!("  {p:+.2}%")).unwrap_or_default();
     let t = b.t(t0);
@@ -454,6 +474,7 @@ pub fn readout_with(b: &Bar, t0: f64, tz: impl Into<Zone>, fmt: &dyn Fn(f64) -> 
 /// the width of its body and the width of its wick. The step and body are odd and the wick is odd, so
 /// the wick is exactly the middle pixel of the body and of the slot; and they are the same for every
 /// candle in the row, which is the whole of the difference between a chart and a bar code.
+#[cfg(any(feature = "ultra", test))]
 pub(crate) fn candle_metrics(plot_w: i32, n: i32, dpi: u32) -> (i32, i32, i32) {
     let s = |v: i32| v * dpi as i32 / 96;
     let mut step = (plot_w / n.max(1)).clamp(1, s(15) | 1);
@@ -473,6 +494,7 @@ pub(crate) fn candle_metrics(plot_w: i32, n: i32, dpi: u32) -> (i32, i32, i32) {
 /// The newest of `bars` that fit the plot, one slot each at the metrics `candle_metrics` gives for
 /// that many: when even one-pixel slots are fewer than the candles (a narrow pane over a long
 /// series), the oldest are left off, so no candle is drawn past the plot's right edge.
+#[cfg(any(feature = "ultra", test))]
 pub(crate) fn newest_that_fit(bars: Vec<Bar>, plot_w: i32, dpi: u32) -> Vec<Bar> {
     let (step, _, _) = candle_metrics(plot_w, bars.len() as i32, dpi);
     let room = (plot_w / step.max(1)).max(1) as usize;
@@ -486,6 +508,7 @@ pub(crate) fn newest_that_fit(bars: Vec<Bar>, plot_w: i32, dpi: u32) -> Vec<Bar>
 /// The step is 1, 2, 2.5 or 5 times a power of ten — the spacings a reader can subtract in their
 /// head — so a day that runs 6,655 to 6,733 is gridded at 6,680 / 6,700 / 6,720, not at the
 /// arbitrary quarters of its own range.
+#[cfg(any(feature = "ultra", test))]
 pub(crate) fn nice_ticks(lo: f64, hi: f64, want: usize) -> (Vec<f64>, u32) {
     let span = hi - lo;
     if span <= 0.0 || !span.is_finite() || want == 0 {
@@ -512,6 +535,7 @@ pub(crate) fn nice_ticks(lo: f64, hi: f64, want: usize) -> (Vec<f64>, u32) {
 /// The smallest round clock interval (15 min .. 12 h) whose ticks are at least `min_px` apart when a
 /// second is `px_per_s` wide. A day of 5-minute candles ticks hourly; a pane stretched wide enough
 /// to hold the minute ticks every half hour.
+#[cfg(any(feature = "ultra", test))]
 pub(crate) fn tick_interval(px_per_s: f64, min_px: f64) -> f64 {
     const LADDER: [f64; 8] = [900.0, 1_800.0, 3_600.0, 7_200.0, 10_800.0, 14_400.0, 21_600.0, 43_200.0];
     LADDER.iter().copied().find(|s| s * px_per_s >= min_px).unwrap_or(86_400.0)
@@ -519,17 +543,21 @@ pub(crate) fn tick_interval(px_per_s: f64, min_px: f64) -> f64 {
 
 /// The narrowest candle that still reads as one. Below five pixels a body is a scratch between two
 /// wicks, whatever the colour, and an odd width is what lets the wick be exactly the middle pixel.
+#[cfg(any(feature = "ultra", test))]
 pub(crate) const MIN_BAR: i32 = 5;
 
 /// A week and a calendar month as bucket sizes. A month is not a fixed length: `MONTH_S` is only the
 /// nominal value that NAMES a calendar-month bucket (`fold` cuts it on the calendar), and `gaps` and
 /// the axis treat anything of a day or more as "no session breaks".
 pub(crate) const DAY_S: f64 = 86_400.0;
+#[cfg(any(feature = "ultra", test))]
 pub(crate) const WEEK_S: f64 = 604_800.0;
+#[cfg(any(feature = "ultra", test))]
 pub(crate) const MONTH_S: f64 = 2_629_800.0;
 /// Candle starts are stored as `f32` offsets, which are 16 s coarse five years out. A bucket of a day
 /// or more is therefore decided 30 s after the instant it names, so a bar stamped exactly on a local
 /// midnight is not filed under the day before.
+#[cfg(any(feature = "ultra", test))]
 const BIAS_S: f64 = 30.0;
 
 /// The finest bucket on the ladder whose candles still have `MIN_BAR` pixels each, at one-minute
@@ -541,6 +569,7 @@ pub(crate) fn fitted(bars: &[Bar], plot_w: i32, t0: f64, tz: impl Into<Zone>) ->
 }
 
 /// The bucket ladder: 1, 5, 15, 30, 60 minutes, 4 hours, a day, a week, a calendar month.
+#[cfg(any(feature = "ultra", test))]
 pub(crate) const LADDER: [f64; 9] = [60.0, 300.0, 900.0, 1_800.0, 3_600.0, 14_400.0, DAY_S, WEEK_S, MONTH_S];
 
 /// [`fitted`] for data of `bar_s` seconds a bar (the series' inferred spacing; 0 when unknown),
@@ -548,6 +577,7 @@ pub(crate) const LADDER: [f64; 9] = [60.0, 300.0, 900.0, 1_800.0, 3_600.0, 14_40
 /// data (a rung within 5 % under `bar_s` counts as equal), so a daily series starts at a day. The
 /// finest rung that fits wins; if none does, `coarsest` is used rather than a comb. If `coarsest` is
 /// finer than the starting rung the starting rung is used.
+#[cfg(any(feature = "ultra", test))]
 pub(crate) fn fitted_to(bars: &[Bar], plot_w: i32, t0: f64, tz: impl Into<Zone>, bar_s: f64, coarsest: f64) -> (Vec<Bar>, f64) {
     let zone = tz.into();
     let from = LADDER.iter().position(|r| *r >= bar_s * 0.95).unwrap_or(LADDER.len() - 1);
@@ -567,6 +597,7 @@ pub(crate) fn fitted_to(bars: &[Bar], plot_w: i32, t0: f64, tz: impl Into<Zone>,
 
 /// Which bucket of size `bucket_s` the local instant `local` (seconds on the zone's clock) is in:
 /// `floor(local / bucket_s)`, except a week (cut on Monday) and a calendar month (`year * 12 + month`).
+#[cfg(any(feature = "ultra", test))]
 fn bucket_key(local: f64, bucket_s: f64) -> i64 {
     if bucket_s >= MONTH_S - 1.0 {
         let (y, m, _) = civil_from_days(((local + BIAS_S) / DAY_S).floor() as i64);
@@ -583,6 +614,7 @@ fn bucket_key(local: f64, bucket_s: f64) -> i64 {
 }
 
 /// The local instant a bucket starts at: the inverse of [`bucket_key`] on the boundary itself.
+#[cfg(any(feature = "ultra", test))]
 fn bucket_start(key: i64, bucket_s: f64) -> f64 {
     if bucket_s >= MONTH_S - 1.0 {
         days_from_civil(key.div_euclid(12), key.rem_euclid(12) as u32 + 1, 1) as f64 * DAY_S
@@ -601,6 +633,7 @@ fn bucket_start(key: i64, bucket_s: f64) -> f64 {
 /// five-minute candles start at 13:30, which is what the time axis labels say, and a break in the
 /// session stays a gap instead of being papered over. A day is cut on local midnight, a week
 /// ([`WEEK_S`]) on local Monday 00:00, a month ([`MONTH_S`]) on the 1st.
+#[cfg(any(feature = "ultra", test))]
 pub(crate) fn fold(bars: &[Bar], bucket_s: f64, t0: f64, tz: impl Into<Zone>) -> Vec<Bar> {
     let zone = tz.into();
     let mut out: Vec<Bar> = Vec::new();
@@ -658,6 +691,7 @@ pub(crate) fn civil_from_days(days: i64) -> (i64, u32, u32) {
 const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /// The date forms the axis and the legend use.
+#[cfg_attr(not(feature = "ultra"), allow(dead_code))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DateStyle {
     /// `Nov 12`
@@ -684,12 +718,14 @@ pub fn date_label(t: f64, tz_offset_s: i32, style: DateStyle) -> String {
 
 /// The local calendar day number (days since 1970-01-01) of `t`; two instants on the same local
 /// date have the same number.
+#[cfg(any(feature = "ultra", test))]
 pub fn local_day(t: f64, tz_offset_s: i32) -> i64 {
     ((t + tz_offset_s as f64) / DAY_S).floor() as i64
 }
 
 /// Is a series of `bar_s` seconds a bar made of trading DAYS (daily bars or longer) rather than of
 /// instants? The same 5 % tolerance as the bucket ladder.
+#[cfg(any(feature = "ultra", test))]
 pub fn daily(bar_s: f64) -> bool {
     bar_s >= DAY_S * 0.95
 }
@@ -713,6 +749,7 @@ pub fn date_zone(bar_s: f64, tz_offset_s: i32) -> i32 {
 }
 
 /// [`date_zone`] for a viewer clock that may change inside the series.
+#[cfg(any(feature = "ultra", test))]
 pub fn date_zone_of(bar_s: f64, viewer: Zone) -> Zone {
     if daily(bar_s) { Zone::fixed(43_200) } else { viewer }
 }
@@ -725,6 +762,7 @@ pub fn date_zone_of(bar_s: f64, viewer: Zone) -> Zone {
 /// either way (a one-month window) it falls back to `Nov 12` style labels on candles spaced as far
 /// as the labels need. Never labels index 0 as a month start. Candle starts may be a few seconds
 /// early (f32); the date is read 30 s later.
+#[cfg(any(feature = "ultra", test))]
 pub fn date_ticks(bars: &[Bar], t0: f64, tz_offset_s: i32, step_px: i32, width: &dyn Fn(&str) -> i32, gap_px: i32) -> Vec<(usize, String)> {
     let ymd = |i: usize| civil_from_days(local_day(bars[i].t(t0) + BIAS_S, tz_offset_s));
     // Keep a tick only when it clears the previous kept one.
@@ -772,6 +810,7 @@ pub fn date_ticks(bars: &[Bar], t0: f64, tz_offset_s: i32, step_px: i32, width: 
 /// between them. Without volume the price plot is `plot` itself and there is no strip, so a series
 /// with no volume lays out exactly as before volume existed. A plot too short for both (a strip
 /// under 4 px, or a price plot under 3 times the strip) gets no strip.
+#[cfg(any(feature = "ultra", test))]
 pub fn split_plot(plot: Rect, has_volume: bool, gap_px: i32) -> (Rect, Option<Rect>) {
     let h = plot.bottom - plot.top;
     let strip = h / 5;
@@ -784,6 +823,7 @@ pub fn split_plot(plot: Rect, has_volume: bool, gap_px: i32) -> (Rect, Option<Re
 
 /// The pixel height of a volume bar: 0 for `v` that is not positive and finite (or `max` that is
 /// not), at least 1 for any positive volume, at most `strip_h`, linear in between.
+#[cfg(any(feature = "ultra", test))]
 pub fn volume_px(v: f32, max: f32, strip_h: i32) -> i32 {
     if !(v > 0.0 && v.is_finite() && max > 0.0 && max.is_finite()) || strip_h < 1 {
         return 0;
@@ -792,6 +832,7 @@ pub fn volume_px(v: f32, max: f32, strip_h: i32) -> i32 {
 }
 
 /// The header's name for a candle size: `1 m` .. `1 h`, `4 h`, `1 d`, `1 w`, `1 mo`.
+#[cfg(any(feature = "ultra", test))]
 pub fn bucket_name(bucket_s: f64) -> &'static str {
     match bucket_s as i64 {
         60 => "1 m",
@@ -809,12 +850,14 @@ pub fn bucket_name(bucket_s: f64) -> &'static str {
 
 /// Does a pane at candles of `bucket_s` mark session breaks? Only for candles shorter than a day:
 /// every weekend is not a break.
+#[cfg(any(feature = "ultra", test))]
 pub fn marks_breaks(bucket_s: f64) -> bool {
     bucket_s < DAY_S
 }
 
 /// What the legend names a candle with: the date alone for candles of a day or more, the clock alone
 /// on the 1D pane (`is_1d`), date and clock on the other intraday ranges.
+#[cfg(any(feature = "ultra", test))]
 pub fn stamp_for(is_1d: bool, bucket_s: f64) -> Stamp {
     if bucket_s >= DAY_S {
         Stamp::Day

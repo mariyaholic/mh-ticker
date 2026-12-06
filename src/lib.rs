@@ -22,7 +22,7 @@
 pub mod config;
 /// The theme screenshot renderer. Off by default, and the only thing that needs a PNG encoder, so
 /// neither shipped binary links one. `cargo run --example shots --features shots`.
-#[cfg(feature = "shots")]
+#[cfg(all(feature = "shots", feature = "ultra"))]
 pub mod shot;
 #[cfg(feature = "ultra")]
 pub(crate) mod alerts;

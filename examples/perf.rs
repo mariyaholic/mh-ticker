@@ -5,10 +5,10 @@
 //! cargo run --release --example perf --features shots
 //! ```
 
-#[cfg(not(feature = "shots"))]
+#[cfg(not(all(feature = "shots", feature = "ultra")))]
 fn main() {}
 
-#[cfg(feature = "shots")]
+#[cfg(all(feature = "shots", feature = "ultra"))]
 fn main() {
     use mh_ticker::shot;
     let iters = 200;
