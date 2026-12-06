@@ -4,7 +4,7 @@
 
 The Manager requested a 50% source reduction in a duplicate clone, headless verification, an inventory of state machines, and a visual clarity pass. The branch removed the dead pane solver, chart wrappers, and duplicate helpers and example mains. It records 92 state machines, extracts five decisions into pure functions with tests, and enforces a 4.5 contrast floor for `dim`, `accent`, and `amber` across 26 themes. The stills cover the picker, header buttons, and About page.
 
-At `f4b98a5`, Git tracked 48 Rust files with 30,434 lines. The branch after the auditor patch has 50 Rust files with 30,890 lines. `e13cc10` is 15 commits over `f4b98a5` on `chore/hillclimb-debloat-50`. Applying and committing the auditor patch as one final commit brings the branch to 16 commits.
+At `f4b98a5`, Git tracked 48 Rust files with 30,434 lines. After the auditor fix commit `086d7f0`, the branch holds 50 Rust files with 30,890 lines (16 commits over `f4b98a5`), followed by the `v2.0.0` version bump and changelog prep commit for PR squash merge into `main`.
 
 The Manager resolved the open decisions in favor of overall performance. `.github/workflows/verify.yml` builds and uploads the lean Classic release with `--no-default-features --bin MH_Ticker` and full Ultra with `--bin MH_Ticker_Ultra`. Windows CI tests with all features and with no default features, and runs strict Clippy for default and lean builds. Ultra retains its full feature set, including the themes, chart pane, and `--probe`, and keeps the one-`theme_of`-call-per-palette compaction.
 
@@ -38,10 +38,10 @@ The branch with the auditor patch changes these 32 files.
 ## Latest handoff
 
 ```
-From→To: codex.impl → opencode.impl
-Done: The auditor patch aligns the still gates, makes the profile flag private, and reconciles the ledgers.
-Next: Apply worker-3.patch to the duplicate branch, then run both full test suites outside the sandbox.
-Files: src/config.rs, src/ui.rs, src/ui/settings_view.rs, STATE-MACHINES.md, WORKSTACK.md, LEARNINGS.md
-Verify: cargo check --no-default-features --features shots --lib
+From→To: codex.impl → mariyaholic (Manager)
+Done: Committed the auditor fixes at `086d7f0` (589 default / 507 lean tests passing, 0 Clippy warnings, 36/24/15 stills SHA-256 identical), passed Astra re-verification, bumped `Cargo.toml`/`Cargo.lock` to `2.0.0`, and prepared `CHANGELOG.md` for release.
+Next: Push `chore/hillclimb-debloat-50`, open PR against `main`, wait for `verify.yml` CI, squash-merge, tag `v2.0.0`, and publish GitHub Release with `MH_Ticker.exe` and `MH_Ticker_Ultra.exe`.
+Files: Cargo.toml, Cargo.lock, CHANGELOG.md, WORKSTACK.md, LEARNINGS.md
+Verify: cargo test --locked --all-features && cargo test --locked --no-default-features && cargo clippy --locked --all-targets -- -D warnings && cargo clippy --locked --no-default-features --all-targets -- -D warnings
 Blockers: none
 ```
