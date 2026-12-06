@@ -1,22 +1,47 @@
 # WORKSTACK (mh-ticker Setlist, ADR-0073)
 
-Active open threads and latest handoff.
+## Debloat hillclimb
 
-## Open Threads
-- [open] debloat-hillclimb-50 (2026-12-06, opencode.impl): the Manager asked for a 50% debloat on a separate duplicate, headless-tested, with every implicit state machine recorded and resolved and a visual-clarity pass over every ticker item. Worked in `C:\Users\iuniq\AppData\Local\Temp\opencode\mh-ticker-hillclimb` on branch `chore/hillclimb-debloat-50` (6 commits over base `f4b98a5`); the GitHub repo is untouched. Measured outcome: a 50% code cut is unreachable without dropping features, tests or the state inventory — 1-2% of the tree was outright deletable (dead pane solver, dead chart wrappers, duplicated helpers and example mains). Every deletable line was taken, the Classic-only compile-time `ultra` feature split was deferred (0 repo lines, changes the release workflow), all 92 state machines are recorded with 5 extracted as pure tested decisions, `dim`/`accent`/`amber` now hold the 4.5 text floor in all 26 themes behind a gate test, and the picker, header buttons and About page have stills.
-  ```
-  From→To: opencode.impl → (Manager)   model: —
-  Done: 13 commits on chore/hillclimb-debloat-50 in the duplicate clone: dead workspace solver deleted (-222); HC palettes gated out of shipped builds and wide/rgb/bgr single-sourced; shot wrappers deleted and five example mains collapsed to run_dir_arg (PNGs hash-identical); test_alert_refused/arm_leave/strip_shown/instance_decision/ClosedLatch extracted with tests; STATE-MACHINES.md completed (26 cells filled, 2 stale rows corrected, 5 machines added, 92 rows); dim/accent/amber raised to the 4.5 floor in 26 themes with a gate test; picker/buttons/About stills added (wide 22→24 pictures, settings 13→15). Experiment round 2 (Manager invited breaking rewrites on the duplicate): theme catalogue compacted to one theme_of call per palette (-129 lines, catalogue PNGs byte-identical); compile-time `ultra` feature added (default on) gating, slice by slice, the theme catalogue (lean exe 1,643,520 B), the alerts/watch/retry engine via API-matching stubs (1,607,680 B), the candle pane painter and chartview candle math (1,575,424 B), and the ranges book/worker via in-file lean stubs (1,564,160 B). Default-build exes unchanged at 1,651,712 B throughout; every slice verified both-config tests, zero-warning lean clippy, byte-identical default stills, and a live lean --probe
-  Next: Manager reviews the duplicate branch. Decide whether the release workflow should build Classic with --no-default-features (the lean image above) or stay runtime-profile only. Decide whether any feature area (themes catalogue size, chart pane, probe) may be dropped if a deeper cut is still wanted
-  Files: src/workspace.rs, src/contrast.rs, src/updown.rs, src/ui.rs, src/ui/settings_win.rs, src/ui/settings_view.rs, src/source.rs, src/theme.rs, src/shot.rs, src/panel.rs, src/chartview.rs, src/ranges.rs, src/alerts_stub.rs, src/watch_stub.rs, src/lib.rs, src/config.rs, src/autostart.rs, src/dock.rs, Cargo.toml, examples/{shots,wide,w3,w4,settings,perf}.rs, STATE-MACHINES.md, WORKSTACK.md, LEARNINGS.md
-  Verify: cargo test default 589 passed 0 failed; lean (--no-default-features) 507 passed (alerts/watch/retry suites gated with their modules; chartview candle tests still run via any(ultra, test)); cargo clippy --all-targets both configs exit 0 with only the 2 pre-existing chartview test warnings; cargo build --release default exes 1,651,712 B unchanged, lean Classic (cargo build --release --no-default-features --bin MH_Ticker) 1,564,160 B; both exes' --probe exit 0 against live CNBC; catalogue/settings/wide PNGs byte-identical to the post-contrast renders after every experiment; Rust lines 30,434 -> 30,836 (stubs and added tests outweigh deletions; the win is the Classic image, 87,552 B under the default build)
-  Blockers: the 50% source figure itself — reaching it means deleting product surface or the test suite that proves it, which needs a Manager call
-  ```
+The Manager requested a 50% source reduction in a duplicate clone, headless verification, an inventory of state machines, and a visual clarity pass. The branch removed the dead pane solver, chart wrappers, and duplicate helpers and example mains. It records 92 state machines, extracts five decisions into pure functions with tests, and enforces a 4.5 contrast floor for `dim`, `accent`, and `amber` across 26 themes. The stills cover the picker, header buttons, and About page.
 
-## Latest Handoff
-From→To: opencode.impl → (Manager)   model: —
-Done: debloat hillclimb on the duplicate branch (see Open Threads); GitHub mariyaholic/mh-ticker untouched, nothing pushed
-Next: Manager review of the duplicate at C:\Users\iuniq\AppData\Local\Temp\opencode\mh-ticker-hillclimb, branch chore/hillclimb-debloat-50
-Files: WORKSTACK.md, LEARNINGS.md, STATE-MACHINES.md, src/theme.rs, src/ui.rs, src/source.rs, src/shot.rs
-Verify: cargo test 589/589; --probe exit 0; exe sizes and PNG diffs as in the thread block
-Blockers: none for review; the two decisions in Next wait on the Manager
+At `f4b98a5`, Git tracked 48 Rust files with 30,434 lines. The branch after the auditor patch has 50 Rust files with 30,890 lines. `e13cc10` is 15 commits over `f4b98a5` on `chore/hillclimb-debloat-50`. Applying and committing the auditor patch as one final commit brings the branch to 16 commits.
+
+The Manager resolved the open decisions in favor of overall performance. `.github/workflows/verify.yml` builds and uploads the lean Classic release with `--no-default-features --bin MH_Ticker` and full Ultra with `--bin MH_Ticker_Ultra`. Windows CI tests with all features and with no default features, and runs strict Clippy for default and lean builds. Ultra retains its full feature set, including the themes, chart pane, and `--probe`, and keeps the one-`theme_of`-call-per-palette compaction.
+
+Cargo gates `MH_Ticker_Ultra` on `required-features = ["ultra"]`. The compiler folds `Profile::is_ultra()` to `false` in lean Classic, and `config::profile()` returns `Profile::classic()` without `OnceLock`. The auditor patch makes `Profile::ultra` private and aligns the still helpers and fixture with `#[cfg(all(feature = "shots", feature = "ultra"))]`. `scripts/check-state-linux.sh` runs both feature configurations. It uses the two-function alerts stub in both runs and uses `watch_stub.rs` and excludes `retry.rs` in the lean run.
+
+## Branch measurements at `e13cc10`
+
+- `cargo test` passed 589 tests. `cargo test --no-default-features` passed 507 tests. Both had zero failures.
+- `cargo clippy --all-targets -- -D warnings` and `cargo clippy --no-default-features --all-targets -- -D warnings` both exited 0 with zero warnings. The branch fixed the two pre-existing `chartview` test warnings.
+- `MH_Ticker_Ultra.exe` measured 1,651,712 B. Lean `MH_Ticker.exe` measured 1,540,608 B, 111,104 B smaller than the default build and 23,552 B smaller than the earlier 1,564,160 B lean build. The final size reduction followed constant folding of `Profile::is_ultra()` and removal of `OnceLock` from lean `config::profile()`.
+- `MH_Ticker_Ultra.exe --probe` and lean `MH_Ticker.exe --probe` both exited 0 against live CNBC.
+- The default-build stills matched `mh-after-contrast` byte for byte by SHA-256. The matches covered 36/36 themes, 24/24 wide stills, and 15/15 settings stills.
+- `cargo check --no-default-features` exited 101 when explicitly targeting `MH_Ticker_Ultra` or any of the six shot examples. The examples require both `shots` and `ultra`.
+
+## Auditor patch verification
+
+Both screenshot build checks exited 0. The `shots`-only library check reported unused `HC_BLACK` and `HC_WHITE` constants in `src/contrast.rs`. The default-feature shot targets and both strict Clippy runs had zero warnings. The Ultra binary and all six shot examples failed with exit 101 when checked without `ultra`.
+
+The default and lean library suites passed 588 and 506 tests respectively, with zero failures. Each run filtered out `autostart_registry_round_trip_under_a_throwaway_name`. `cargo fmt --check` reported existing formatting differences. Rustfmt proposed the same edits at `e13cc10` and after the patch in each of the three changed Rust files.
+
+## Files changed since `f4b98a5`
+
+The branch with the auditor patch changes these 32 files.
+
+- `.github/workflows/verify.yml`, `Cargo.toml`, `LEARNINGS.md`, `STATE-MACHINES.md`, `WORKSTACK.md`
+- `examples/{chart,perf,settings,shots,w3,w4,wide}.rs`
+- `scripts/check-state-linux.sh`
+- `src/{alerts_stub,autostart,chartview,config,contrast,dock,lib,panel,ranges,shot,source,theme,ui,updown,watch_stub,workspace}.rs`
+- `src/bin/classic.rs`, `src/ui/{settings_view,settings_win}.rs`
+
+## Latest handoff
+
+```
+From→To: codex.impl → opencode.impl
+Done: The auditor patch aligns the still gates, makes the profile flag private, and reconciles the ledgers.
+Next: Apply worker-3.patch to the duplicate branch, then run both full test suites outside the sandbox.
+Files: src/config.rs, src/ui.rs, src/ui/settings_view.rs, STATE-MACHINES.md, WORKSTACK.md, LEARNINGS.md
+Verify: cargo check --no-default-features --features shots --lib
+Blockers: none
+```

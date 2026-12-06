@@ -93,7 +93,7 @@ mod settings_win;
 
 /// A page of the settings window from a fixed fixture (no window, no registry, no network), for the
 /// still renderer. `theme` names the palette in force for an Ultra build.
-#[cfg(feature = "shots")]
+#[cfg(all(feature = "shots", feature = "ultra"))]
 pub(crate) fn settings_still(ultra: bool, theme: &str, section: crate::settings::Section) -> Vec<crate::settings::Control> {
     settings_view::fixture(ultra, theme, section)
 }
@@ -1021,8 +1021,8 @@ fn draw_strip(u: &Ui, dc: HDC) {
 /// A picture of the docked strip for the stills: the board laid out as `layout` lays it out when the
 /// taskbar gap is `avail` px wide and the strip has `rows` lines (the full grid if it fits, else every
 /// symbol without the change column, else the leading symbols), painted as `draw_strip` paints it, in
-/// the theme's background and the default strip font. Off-screen; only the `shots` feature has it.
-#[cfg(feature = "shots")]
+/// the theme's background and the default strip font. This off-screen renderer requires `shots` and `ultra`.
+#[cfg(all(feature = "shots", feature = "ultra"))]
 pub(crate) fn strip_still(cells: &[Cell], link: Link, now: f64, t: &Theme, dpi: u32, rows: usize, avail: i32) -> (u32, u32, Vec<u8>) {
     let cfg = Config::default();
     let font = make_font(&Config { placement: Some(Placement::TaskbarRight), ..cfg }, dpi);

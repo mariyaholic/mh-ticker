@@ -26,7 +26,7 @@ pub struct Profile {
     /// Config file inside the data folder (`classic.json`, `ultra.json`).
     pub config_file: &'static str,
     /// The Ultra build: theme choices, symbol picker, alerts and webhooks.
-    pub ultra: bool,
+    ultra: bool,
 }
 
 impl Profile {
