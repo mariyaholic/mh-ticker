@@ -1129,6 +1129,7 @@ mod tests {
         assert_eq!(key_scroll(0x41, &l), None);
     }
 
+    #[cfg(feature = "ultra")]
     #[test]
     fn the_class_name_is_per_build_so_classic_and_ultra_can_both_open_it() {
         // The two builds run side by side; a class name shared between them would still work because

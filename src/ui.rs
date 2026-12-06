@@ -5432,6 +5432,7 @@ pub fn run(cfg: Config, board: Arc<Mutex<Board>>) {
 mod tests {
     use super::*;
 
+    #[cfg(feature = "ultra")]
     #[test]
     fn a_theme_switch_takes_the_new_themes_face() {
         let mut cfg = Config::default();

@@ -34,8 +34,16 @@ impl Profile {
     }
 
     /// The heavy build: aesthetics and alerts.
+    #[cfg(feature = "ultra")]
     pub const fn ultra() -> Self {
         Self { id: "MH_Ticker_Ultra", config_file: "config_ultra.json", ultra: true }
+    }
+
+    /// Without the `ultra` feature there is no Ultra code to run, so the Ultra entry point is the
+    /// classic profile (the opt-in lean Classic build is the only no-`ultra` build).
+    #[cfg(not(feature = "ultra"))]
+    pub const fn ultra() -> Self {
+        Self::classic()
     }
 
     pub fn title(self) -> &'static str {

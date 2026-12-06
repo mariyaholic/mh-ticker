@@ -58,6 +58,12 @@ path = "examples/settings.rs"
 required-features = ["shots"]
 
 [features]
+default = ["ultra"]
+# The Ultra product surface (alerts, theme catalogue, chart pane). Off in the Classic build:
+#     cargo build --release --no-default-features --bin MH_Ticker
+# The shipped release workflow builds both exes from the default feature set today, so Classic
+# stays a runtime profile there; the lean Classic image is the opt-in build above.
+ultra = []
 shots = ["dep:png"]
 
 [dependencies]
