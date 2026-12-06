@@ -10,7 +10,9 @@
 
 use crate::config::{Config, Row};
 use crate::model::{resolve, Bar, Board, Link, Quote};
-use crate::ranges::{Done, Series, Slots};
+use crate::ranges::Series;
+#[cfg(any(feature = "ultra", test))]
+use crate::ranges::{Done, Slots};
 use serde_json::Value;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -294,6 +296,7 @@ pub fn parse_series(v: &Value, now: f64) -> Series {
 ///   a request that never answers.
 /// * If the thread cannot be started nothing ever answers; the book presumes each request lost after
 ///   two minutes and the pane keeps saying "loading". It is not worth a message box.
+#[cfg(any(feature = "ultra", test))]
 pub fn spawn_ranges(slots: Arc<Mutex<Slots>>, notify: Box<dyn Fn() + Send + Sync>) {
     let _ = thread::Builder::new().name("ranges".into()).spawn(move || {
         let mut client: Option<Client> = None;
@@ -323,6 +326,7 @@ pub fn spawn_ranges(slots: Arc<Mutex<Slots>>, notify: Box<dyn Fn() + Send + Sync
 ///
 /// Errors are reduced to "HTTP <code>" or "network" on purpose: `ureq`'s own message can echo the
 /// URL, and for a webhook the URL *is* the credential.
+#[cfg(feature = "ultra")]
 pub fn post(url: &str, body: &str, content_type: &str, timeout_s: u64) -> Result<(), String> {
     let tls = native_tls::TlsConnector::new().map_err(|_| "tls".to_string())?;
     let agent = ureq::AgentBuilder::new()
@@ -506,6 +510,7 @@ impl Client {
 
     /// One range file of one symbol, parsed (see [`parse_series`]). `file` is one of the constants
     /// from `ranges::Range::file`, never text from a response.
+    #[cfg(any(feature = "ultra", test))]
     pub fn chart_file(&self, symbol: &str, file: &str) -> Result<Series, String> {
         let url = format!("{CHARTS_DIR}{file}?symbol={}", encode(symbol));
         Ok(parse_series(&self.get_within(&url, Some(BARS_TIMEOUT))?, now_s()))
@@ -566,6 +571,25 @@ fn fallback_worker(client: Client, shared: Arc<Mutex<Board>>, notify: Arc<dyn Fn
             if ok { notify(); }
         }
         thread::sleep(ROWS_CHECK);
+    }
+}
+
+/// The closed-board latch (STATE-MACHINES.md, Closed-board latch): open, or closed when every shown
+/// row read closed at the last ok answer. One poll of lag by construction: a poll computes its
+/// governed interval from the latch as the previous poll left it, then steps the latch with its own
+/// answer. An error answer steps it open.
+#[derive(Default)]
+struct ClosedLatch {
+    closed: bool,
+}
+
+impl ClosedLatch {
+    fn step(&mut self, shut: bool) {
+        self.closed = shut;
+    }
+
+    fn is_closed(&self) -> bool {
+        self.closed
     }
 }
 
@@ -819,7 +843,7 @@ impl Feed {
         let mut quiet = crate::governor::Quiet::default();
         let mut seen_kick = self.shared.lock().map(|b| b.kick).unwrap_or(0);
         // Every shown market was closed at the last answer (`governor::with_closed`).
-        let mut closed = false;
+        let mut latch = ClosedLatch::default();
         loop {
             self.sync_rows();
             // Read before the request: a kick that lands while it is in flight ends the wait below.
@@ -853,14 +877,14 @@ impl Feed {
                     // `closed` is the previous answer's: this answer's cells are resolved below with
                     // the limit this line sets. The governed interval reported to the board
                     // therefore changes one poll after the board becomes fully closed or open.
-                    governed_s = self.governed(quiet_for, closed).1;
+                    governed_s = self.governed(quiet_for, latch.is_closed()).1;
                     let stale_after = crate::governor::stale_after(self.cfg.stale_after_s, governed_s);
                     let now = now_s();
                     let cells = resolve(&self.rows, &self.quotes, now, stale_after, self.cfg.delayed_grace_s);
                     let stale = cells.iter().filter(|c| c.stale);
                     let (shut, lagging): (Vec<_>, Vec<_>) = stale.partition(|c| crate::model::calm_stale(c, Link::Partial, now));
                     // The governor's closed board needs every row closed for the full age, not only calm.
-                    closed = !cells.is_empty() && cells.iter().all(|c| crate::model::market_closed(c, Link::Partial, now));
+                    latch.step(!cells.is_empty() && cells.iter().all(|c| crate::model::market_closed(c, Link::Partial, now)));
                     let names = |cs: &[&crate::model::Cell]| cs.iter().map(|c| c.label.as_str()).collect::<Vec<_>>().join(", ");
                     match (shut.is_empty(), lagging.is_empty()) {
                         (true, true) => (Link::Live, String::new()),
@@ -871,11 +895,11 @@ impl Feed {
                 }
                 Err(e) => {
                     self.fails = self.fails.saturating_add(1);
-                    closed = false;
+                    latch.step(false);
                     (Link::Down, format!("CNBC: {e}"))
                 }
             };
-            let (iv, _) = self.governed(quiet.quiet_for(started.elapsed().as_secs_f64()), closed);
+            let (iv, _) = self.governed(quiet.quiet_for(started.elapsed().as_secs_f64()), latch.is_closed());
             self.note_governed(governed_s, self.cadence());
             self.publish(link, note.clone());
             let cadence = self.cadence();
@@ -2070,6 +2094,18 @@ mod tests {
         let (_t0, bars) = parse_chart(&v, 1_793_664_900.0);
         let vols: Vec<f32> = bars.iter().map(|b| b.v).collect();
         assert_eq!(vols, [3443.0, 1026.0, 0.0]);
+    }
+
+    #[test]
+    fn the_closed_latch_opens_on_error_and_holds_between_polls() {
+        let mut latch = ClosedLatch::default();
+        assert!(!latch.is_closed(), "the feed starts open");
+        latch.step(true);
+        assert!(latch.is_closed(), "every shown row closed at the last ok answer");
+        latch.step(true);
+        assert!(latch.is_closed(), "it holds until an answer or an error steps it");
+        latch.step(false);
+        assert!(!latch.is_closed(), "an open answer or an error opens it");
     }
 
     /// Audit 2026-11, feed-never-starts-after-tls-failure: the TLS client is tried again after 5 s,

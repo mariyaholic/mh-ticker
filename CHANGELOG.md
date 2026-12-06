@@ -1,10 +1,15 @@
 # Changelog — MH Ticker
 
-## Unreleased — the settings window, closed markets, and the state audit
+## 2026-12-06 - 2.0.0: dual-build Classic/Ultra, settings window, closed markets, and state audit
 
-**Files:** `src/ranges.rs`, `src/source.rs`, `src/model.rs`, `src/theme.rs`, `src/settings.rs`, `src/ui/settings_view.rs`, `src/ui/settings_win.rs`, `src/ui.rs`, `src/alerts.rs`, `src/autostart.rs`, `src/chartview.rs`, `src/config.rs`, `src/dock.rs`, `src/governor.rs`, `src/hotkey.rs`, `src/lib.rs`, `src/menu_commands.rs`, `src/panel.rs`, `src/probe.rs`, `src/shot.rs`, `src/spoken.rs`, `examples/settings.rs`, `README.md`, `STATE-MACHINES.md` and `CHANGELOG.md`.
+**Files:** `src/ranges.rs`, `src/source.rs`, `src/model.rs`, `src/theme.rs`, `src/settings.rs`, `src/ui/settings_view.rs`, `src/ui/settings_win.rs`, `src/ui.rs`, `src/alerts.rs`, `src/alerts_stub.rs`, `src/watch_stub.rs`, `src/autostart.rs`, `src/chartview.rs`, `src/config.rs`, `src/contrast.rs`, `src/dock.rs`, `src/governor.rs`, `src/hotkey.rs`, `src/lib.rs`, `src/panel.rs`, `src/probe.rs`, `src/shot.rs`, `src/updown.rs`, `src/workspace.rs`, `src/bin/classic.rs`, `examples/`, `.github/workflows/verify.yml`, `scripts/check-state-linux.sh`, `Cargo.toml`, `Cargo.lock`, `README.md`, `STATE-MACHINES.md` and `CHANGELOG.md`.
 
 **What.**
+
+- **Lean Classic / full Ultra feature split, contrast floor, and cleanup.**
+  - Default builds include the `ultra` Cargo feature (`MH_Ticker_Ultra.exe`, 1,651,712 B). Building with `--no-default-features --bin MH_Ticker` produces lean Classic (`MH_Ticker.exe`, 1,540,608 B), folding `Profile::is_ultra()` to `false`, dropping `OnceLock` in lean `config::profile()`, and excluding the theme catalogue, alerts/watch/retry engine, candle chart pane, and ranges worker from Classic while keeping the 26-theme Ultra feature set intact.
+  - All 26 themes enforce a 4.5 secondary-text contrast floor (`dim`, `accent`, and `amber`) behind a dedicated unit test, and dead workspace solver code, redundant chart wrappers, and duplicate helpers were removed.
+  - Both Windows CI (`.github/workflows/verify.yml`) and `scripts/check-state-linux.sh` verify both default (`ultra`) and lean (`--no-default-features`) feature configurations, and CI builds both release executables.
 
 - **Closed-market candles (both builds).**
   - Daily and longer charts drop the bars of closed days, where open, high, low and close are the same price. A chart keeps every bar when half or more of its bars have that shape.

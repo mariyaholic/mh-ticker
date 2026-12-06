@@ -54,9 +54,7 @@ pub fn set_paused(paused: bool) {
     PAUSED.store(paused, Ordering::Relaxed);
 }
 
-fn wide(s: &str) -> Vec<u16> {
-    s.encode_utf16().chain(std::iter::once(0)).collect()
-}
+use crate::ui::wide;
 
 /// The main taskbar (on the primary monitor).
 pub fn taskbar() -> HWND {

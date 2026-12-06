@@ -16,7 +16,9 @@
 //! text uses (`day_open`), so the number and the line can no longer disagree.
 
 use crate::config::Row;
-use crate::chartview::{self, candle_metrics, clock, nice_ticks, tick_interval, Layout, Pointer};
+use crate::chartview::{self, Layout, Pointer};
+#[cfg(any(feature = "ultra", test))]
+use crate::chartview::{candle_metrics, clock, nice_ticks, tick_interval};
 use crate::ranges::{Range, Status};
 use crate::model::{fmt_change, fmt_price, Bar, Board, Cell};
 use crate::theme::{Gradient, Theme};
@@ -234,6 +236,7 @@ pub struct Geo {
     pub gear_btn: RECT,
     /// The candle pane, when it is open. Its bottom is the caller's to set: the pane grows with a
     /// resized window, and `geometry` does not know how tall the frame is yet.
+    #[cfg_attr(not(feature = "ultra"), allow(dead_code))]
     pub chart: Option<RECT>,
     /// How many card columns the current width holds. Public because the window asks before it
     /// resizes: opening the chart must not cost the cards a column.
@@ -614,6 +617,7 @@ pub fn day_baseline(c: &Cell) -> Option<f64> {
 }
 
 /// What the candle pane draws. `bars` is the row's day in order, `t0` the time its first bar carries.
+#[cfg_attr(not(feature = "ultra"), allow(dead_code))]
 pub struct Chart<'a> {
     pub label: &'a str,
     pub digits: u32,
@@ -686,6 +690,7 @@ pub struct Scene<'a> {
     /// The pointer is on a chart.
     pub hover: Option<Hover>,
     /// The pointer is on a candle of the pane: it draws a crosshair, the price tag and the legend.
+    #[cfg_attr(not(feature = "ultra"), allow(dead_code))]
     pub chart_at: Option<Pointer>,
     /// Where the pane stores the `Layout` it drew with (cleared when it drew nothing with bars). The
     /// `Ui` owns the cell and the pointer code reads it back, so a hit test answers from the pixels
@@ -711,8 +716,10 @@ pub struct Scene<'a> {
     /// empty slice draws nothing, which is what every still shows). Missing entries read as false.
     pub alert_dots: &'a [bool],
     /// Up candles are drawn as outlines (Ultra's `hollow_up`, and always in a contrast theme).
+    #[cfg_attr(not(feature = "ultra"), allow(dead_code))]
     pub hollow_up: bool,
     /// The crosshair was set by a key: it sits on its candle's close instead of at the pointer's row.
+    #[cfg_attr(not(feature = "ultra"), allow(dead_code))]
     pub aim_snap: bool,
     /// Position in an animated background's cycle, 0..1. Ignored by every other theme, so the caller
     /// can always pass a clock.
@@ -867,6 +874,7 @@ fn plate(dc: HDC, sc: &Scene, r: RECT, radius: i32, fill: COLORREF, tinted: bool
 
 /// An up candle's body as an outline: `edge` pixels thick on every side, so a rise differs from a
 /// fall by shape. A body too small to have an inside stays a solid fill (it has no room for both).
+#[cfg(any(feature = "ultra", test))]
 fn hollow_body(dc: HDC, x: i32, top: i32, w: i32, bottom: i32, col: COLORREF, edge: i32) {
     let edge = edge.max(1);
     if w <= 2 * edge + 1 || bottom - top <= 2 * edge + 1 {
@@ -1215,6 +1223,7 @@ pub fn draw(dc: HDC, w: i32, h: i32, sc: &Scene) {
     }
     // Whatever the pane stores below is this frame's; a frame without the pane leaves no layout.
     sc.layout.set(None);
+    #[cfg(any(feature = "ultra", test))]
     if let (Some(c), Some(mut r)) = (&sc.chart, g.chart) {
         // The pane grows with the frame: its bottom is the footer, not the last card row.
         r.bottom = (h - s(34)).max(r.top + s(40));
@@ -1260,6 +1269,7 @@ pub fn draw(dc: HDC, w: i32, h: i32, sc: &Scene) {
 /// whole, odd number of pixels, every body is the same odd width, and the wick is the middle pixel.
 /// The axes follow the same rule: gridlines sit on round prices and round clock times, not on
 /// quarters of whatever the day's range happened to be.
+#[cfg(any(feature = "ultra", test))]
 fn candles(dc: HDC, sc: &Scene, r: RECT, c: &Chart) {
     let t = sc.theme;
     let s = |v: i32| v * sc.dpi as i32 / 96;
@@ -1679,6 +1689,7 @@ fn candles(dc: HDC, sc: &Scene, r: RECT, c: &Chart) {
 
 /// The six range tabs, right-aligned on the header's second line, the current one lit. Returns their
 /// rectangles in `Range::ALL` order for the layout (the click is answered from them).
+#[cfg(any(feature = "ultra", test))]
 fn range_tabs(dc: HDC, sc: &Scene, r: RECT, c: &Chart, lh: i32) -> [chartview::Rect; 6] {
     let t = sc.theme;
     let s = |v: i32| v * sc.dpi as i32 / 96;
@@ -1700,6 +1711,7 @@ fn range_tabs(dc: HDC, sc: &Scene, r: RECT, c: &Chart, lh: i32) -> [chartview::R
 }
 
 /// A one-pixel straight line in a pen style (dotted, dashed), in `color`.
+#[cfg(any(feature = "ultra", test))]
 fn pen_line(dc: HDC, style: PEN_STYLE, color: COLORREF, a: (i32, i32), b: (i32, i32)) {
     unsafe {
         let pen = CreatePen(style, 1, color);

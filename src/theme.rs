@@ -162,242 +162,141 @@ pub struct Theme {
     pub contrast: bool,
 }
 
-/// A compact literal for the catalogue below: `t(name, note, kind, [bg, bg_to, bg_mid],
-/// [card, label, price, dim, up, down, amber, guide, btn, accent], font)` would be unreadable at 25
-/// entries, so each theme is spelled out with named fields instead and grouped by comment.
-macro_rules! theme {
-    ($name:literal, $note:literal, $kind:expr, $cycle:expr, $font:literal, {
-        bg: $bg:expr, bg_to: $bg_to:expr, bg_mid: $bg_mid:expr, card: $card:expr,
-        label: $label:expr, price: $price:expr, dim: $dim:expr,
-        up: $up:expr, down: $down:expr, amber: $amber:expr,
-        guide: $guide:expr, btn: $btn:expr, accent: $accent:expr,
-    }) => {
-        Theme {
-            name: $name,
-            note: $note,
-            kind: $kind,
-            cycle: $cycle,
-            bg: $bg,
-            bg_to: $bg_to,
-            bg_mid: $bg_mid,
-            card: $card,
-            label: $label,
-            price: $price,
-            dim: $dim,
-            up: $up,
-            down: $down,
-            amber: $amber,
-            guide: $guide,
-            btn: $btn,
-            accent: $accent,
-            font: $font,
-            contrast: false,
-        }
-    };
+/// Build a theme from its metadata and 13 colours.
+/// The colour order is bg, bg_to, bg_mid, card, label, price, dim, up, down, amber, guide, btn, accent.
+#[allow(clippy::too_many_arguments)]
+const fn theme_of(
+    name: &'static str,
+    note: &'static str,
+    kind: Kind,
+    cycle: Option<f64>,
+    font: &'static str,
+    c: [u32; 13],
+) -> Theme {
+    Theme {
+        name,
+        note,
+        kind,
+        cycle,
+        bg: c[0],
+        bg_to: c[1],
+        bg_mid: c[2],
+        card: c[3],
+        label: c[4],
+        price: c[5],
+        dim: c[6],
+        up: c[7],
+        down: c[8],
+        amber: c[9],
+        guide: c[10],
+        btn: c[11],
+        accent: c[12],
+        font,
+        contrast: false,
+    }
 }
 
 // ---------------------------------------------------------------- basic: one solid fill
 
-/// Today's look, byte for byte. The classic build uses only this.
-pub const MIDNIGHT: Theme = theme!("midnight", "the original dark", Kind::Flat, Some(16.0), "Bahnschrift", {
-    bg: rgb(18, 20, 24), bg_to: rgb(23, 26, 33), bg_mid: rgb(15, 17, 21), card: rgb(28, 31, 37),
-    label: rgb(140, 148, 160), price: rgb(235, 238, 242), dim: rgb(105, 110, 118),
-    up: rgb(80, 200, 120), down: rgb(235, 90, 90), amber: rgb(240, 180, 60),
-    guide: rgb(52, 56, 64), btn: rgb(52, 57, 66), accent: rgb(150, 120, 255),
-});
+/// The Classic and default dark palette, with `dim` held to the 4.5 contrast floor.
+pub const MIDNIGHT: Theme = theme_of("midnight", "the original dark", Kind::Flat, Some(16.0), "Bahnschrift", [rgb(18, 20, 24), rgb(23, 26, 33), rgb(15, 17, 21), rgb(28, 31, 37), rgb(140, 148, 160), rgb(235, 238, 242), rgb(129, 136, 147), rgb(80, 200, 120), rgb(235, 90, 90), rgb(240, 180, 60), rgb(52, 56, 64), rgb(52, 57, 66), rgb(150, 120, 255)]);
 
-const INK: Theme = theme!("ink", "near-black navy, cyan", Kind::Flat, Some(14.0), "Cascadia Mono", {
-    bg: rgb(12, 14, 22), bg_to: rgb(17, 21, 35), bg_mid: rgb(9, 11, 17), card: rgb(20, 24, 36),
-    label: rgb(128, 140, 164), price: rgb(230, 238, 250), dim: rgb(96, 106, 128),
-    up: rgb(72, 206, 168), down: rgb(236, 88, 104), amber: rgb(240, 184, 72),
-    guide: rgb(40, 48, 68), btn: rgb(42, 50, 70), accent: rgb(88, 196, 236),
-});
+#[cfg(feature = "ultra")]
+const INK: Theme = theme_of("ink", "near-black navy, cyan", Kind::Flat, Some(14.0), "Cascadia Mono", [rgb(12, 14, 22), rgb(17, 21, 35), rgb(9, 11, 17), rgb(20, 24, 36), rgb(128, 140, 164), rgb(230, 238, 250), rgb(119, 131, 154), rgb(72, 206, 168), rgb(236, 88, 104), rgb(240, 184, 72), rgb(40, 48, 68), rgb(42, 50, 70), rgb(88, 196, 236)]);
 
-const SLATE: Theme = theme!("slate", "cool grey, ice blue", Kind::Flat, Some(18.0), "Corbel", {
-    bg: rgb(34, 37, 42), bg_to: rgb(40, 45, 53), bg_mid: rgb(30, 33, 38), card: rgb(46, 50, 57),
-    label: rgb(158, 166, 178), price: rgb(242, 245, 249), dim: rgb(122, 130, 142),
-    up: rgb(96, 206, 142), down: rgb(236, 108, 108), amber: rgb(236, 190, 86),
-    guide: rgb(66, 72, 82), btn: rgb(62, 68, 78), accent: rgb(120, 180, 255),
-});
+#[cfg(feature = "ultra")]
+const SLATE: Theme = theme_of("slate", "cool grey, ice blue", Kind::Flat, Some(18.0), "Corbel", [rgb(34, 37, 42), rgb(40, 45, 53), rgb(30, 33, 38), rgb(46, 50, 57), rgb(158, 166, 178), rgb(242, 245, 249), rgb(148, 156, 168), rgb(96, 206, 142), rgb(236, 108, 108), rgb(236, 190, 86), rgb(66, 72, 82), rgb(62, 68, 78), rgb(120, 180, 255)]);
 
-const MOSS: Theme = theme!("moss", "deep green, soft", Kind::Flat, Some(16.0), "Candara", {
-    bg: rgb(18, 26, 22), bg_to: rgb(23, 34, 28), bg_mid: rgb(14, 21, 18), card: rgb(28, 40, 33),
-    label: rgb(144, 166, 150), price: rgb(232, 244, 236), dim: rgb(104, 124, 110),
-    up: rgb(110, 220, 140), down: rgb(232, 96, 96), amber: rgb(238, 192, 88),
-    guide: rgb(44, 60, 50), btn: rgb(46, 62, 52), accent: rgb(132, 214, 150),
-});
+#[cfg(feature = "ultra")]
+const MOSS: Theme = theme_of("moss", "deep green, soft", Kind::Flat, Some(16.0), "Candara", [rgb(18, 26, 22), rgb(23, 34, 28), rgb(14, 21, 18), rgb(28, 40, 33), rgb(144, 166, 150), rgb(232, 244, 236), rgb(126, 147, 132), rgb(110, 220, 140), rgb(232, 96, 96), rgb(238, 192, 88), rgb(44, 60, 50), rgb(46, 62, 52), rgb(132, 214, 150)]);
 
-const OXBLOOD: Theme = theme!("oxblood", "wine, warm cream", Kind::Flat, Some(18.0), "Constantia", {
-    bg: rgb(28, 14, 16), bg_to: rgb(36, 18, 20), bg_mid: rgb(22, 11, 13), card: rgb(42, 22, 25),
-    label: rgb(176, 148, 148), price: rgb(246, 232, 230), dim: rgb(132, 104, 104),
-    up: rgb(110, 208, 132), down: rgb(246, 112, 112), amber: rgb(240, 186, 96),
-    guide: rgb(66, 36, 40), btn: rgb(68, 38, 42), accent: rgb(232, 148, 96),
-});
+#[cfg(feature = "ultra")]
+const OXBLOOD: Theme = theme_of("oxblood", "wine, warm cream", Kind::Flat, Some(18.0), "Constantia", [rgb(28, 14, 16), rgb(36, 18, 20), rgb(22, 11, 13), rgb(42, 22, 25), rgb(176, 148, 148), rgb(246, 232, 230), rgb(154, 126, 126), rgb(110, 208, 132), rgb(246, 112, 112), rgb(240, 186, 96), rgb(66, 36, 40), rgb(68, 38, 42), rgb(232, 148, 96)]);
 
-const TAUPE: Theme = theme!("taupe", "muted stone, sage", Kind::Flat, Some(20.0), "Franklin Gothic Medium", {
-    bg: rgb(40, 38, 34), bg_to: rgb(46, 44, 39), bg_mid: rgb(33, 31, 28), card: rgb(54, 51, 46),
-    label: rgb(172, 166, 152), price: rgb(244, 241, 233), dim: rgb(130, 124, 112),
-    up: rgb(142, 200, 128), down: rgb(226, 116, 104), amber: rgb(230, 186, 100),
-    guide: rgb(72, 68, 60), btn: rgb(70, 66, 58), accent: rgb(196, 176, 128),
-});
+#[cfg(feature = "ultra")]
+const TAUPE: Theme = theme_of("taupe", "muted stone, sage", Kind::Flat, Some(20.0), "Franklin Gothic Medium", [rgb(40, 38, 34), rgb(46, 44, 39), rgb(33, 31, 28), rgb(54, 51, 46), rgb(172, 166, 152), rgb(244, 241, 233), rgb(162, 156, 142), rgb(142, 200, 128), rgb(226, 116, 104), rgb(230, 186, 100), rgb(72, 68, 60), rgb(70, 66, 58), rgb(196, 176, 128)]);
 
 /// Light. Contrast is inverted here, so `price` is dark on light and the rises/falls are deepened
 /// rather than brightened to stay legible on paper.
-const PAPER: Theme = theme!("paper", "light, low glare", Kind::Flat, Some(22.0), "Sitka Text", {
-    bg: rgb(247, 245, 240), bg_to: rgb(241, 238, 231), bg_mid: rgb(250, 249, 245), card: rgb(255, 255, 252),
-    label: rgb(96, 96, 92), price: rgb(24, 24, 26), dim: rgb(132, 130, 124),
-    up: rgb(20, 132, 76), down: rgb(186, 46, 46), amber: rgb(158, 110, 8),
-    guide: rgb(210, 206, 198), btn: rgb(226, 222, 214), accent: rgb(52, 86, 196),
-});
+#[cfg(feature = "ultra")]
+const PAPER: Theme = theme_of("paper", "light, low glare", Kind::Flat, Some(22.0), "Sitka Text", [rgb(247, 245, 240), rgb(241, 238, 231), rgb(250, 249, 245), rgb(255, 255, 252), rgb(96, 96, 92), rgb(24, 24, 26), rgb(108, 107, 103), rgb(20, 132, 76), rgb(186, 46, 46), rgb(155, 108, 8), rgb(210, 206, 198), rgb(226, 222, 214), rgb(52, 86, 196)]);
 
-const SAND: Theme = theme!("sand", "warm paper, clay", Kind::Flat, Some(20.0), "Palatino Linotype", {
-    bg: rgb(240, 234, 222), bg_to: rgb(246, 240, 229), bg_mid: rgb(233, 226, 213), card: rgb(250, 246, 238),
-    label: rgb(108, 98, 84), price: rgb(34, 30, 24), dim: rgb(146, 134, 116),
-    up: rgb(22, 128, 84), down: rgb(176, 52, 44), amber: rgb(150, 104, 10),
-    guide: rgb(220, 210, 192), btn: rgb(232, 222, 206), accent: rgb(170, 96, 40),
-});
+#[cfg(feature = "ultra")]
+const SAND: Theme = theme_of("sand", "warm paper, clay", Kind::Flat, Some(20.0), "Palatino Linotype", [rgb(240, 234, 222), rgb(246, 240, 229), rgb(233, 226, 213), rgb(250, 246, 238), rgb(108, 98, 84), rgb(34, 30, 24), rgb(108, 98, 84), rgb(22, 128, 84), rgb(176, 52, 44), rgb(150, 104, 10), rgb(220, 210, 192), rgb(232, 222, 206), rgb(146, 83, 34)]);
 
-const MONO: Theme = theme!("mono", "black, white, one red", Kind::Flat, Some(14.0), "Cascadia Mono", {
-    bg: rgb(8, 8, 8), bg_to: rgb(12, 12, 12), bg_mid: rgb(5, 5, 5), card: rgb(20, 20, 20),
-    label: rgb(150, 150, 150), price: rgb(245, 245, 245), dim: rgb(110, 110, 110),
-    up: rgb(0, 210, 120), down: rgb(255, 70, 70), amber: rgb(255, 200, 0),
-    guide: rgb(44, 44, 44), btn: rgb(34, 34, 34), accent: rgb(255, 255, 255),
-});
+#[cfg(feature = "ultra")]
+const MONO: Theme = theme_of("mono", "black, white, one red", Kind::Flat, Some(14.0), "Cascadia Mono", [rgb(8, 8, 8), rgb(12, 12, 12), rgb(5, 5, 5), rgb(20, 20, 20), rgb(150, 150, 150), rgb(245, 245, 245), rgb(127, 127, 127), rgb(0, 210, 120), rgb(255, 70, 70), rgb(255, 200, 0), rgb(44, 44, 44), rgb(34, 34, 34), rgb(255, 255, 255)]);
 
 // ---------------------------------------------------------------- gradients: two-stop ramp
 
-const GRAPHITE: Theme = theme!("graphite", "flat neutral grey, blue accent", Kind::Gradient, Some(14.0), "Bahnschrift", {
-    bg: rgb(28, 28, 30), bg_to: rgb(19, 19, 21), bg_mid: rgb(24, 25, 30), card: rgb(38, 38, 41),
-    label: rgb(150, 152, 158), price: rgb(240, 240, 243), dim: rgb(112, 114, 120),
-    up: rgb(88, 205, 130), down: rgb(238, 100, 100), amber: rgb(238, 184, 72),
-    guide: rgb(58, 58, 63), btn: rgb(56, 56, 61), accent: rgb(90, 170, 255),
-});
+#[cfg(feature = "ultra")]
+const GRAPHITE: Theme = theme_of("graphite", "flat neutral grey, blue accent", Kind::Gradient, Some(14.0), "Bahnschrift", [rgb(28, 28, 30), rgb(19, 19, 21), rgb(24, 25, 30), rgb(38, 38, 41), rgb(150, 152, 158), rgb(240, 240, 243), rgb(140, 142, 148), rgb(88, 205, 130), rgb(238, 100, 100), rgb(238, 184, 72), rgb(58, 58, 63), rgb(56, 56, 61), rgb(90, 170, 255)]);
 
 /// Violet to rose, the same ramp as the app icon's price line.
-const AURORA: Theme = theme!("aurora", "violet to rose", Kind::Gradient, Some(12.0), "Candara", {
-    bg: rgb(24, 18, 40), bg_to: rgb(46, 22, 48), bg_mid: rgb(34, 20, 58), card: rgb(37, 30, 56),
-    label: rgb(168, 156, 196), price: rgb(246, 240, 250), dim: rgb(128, 118, 152),
-    up: rgb(112, 226, 160), down: rgb(255, 112, 142), amber: rgb(246, 190, 110),
-    guide: rgb(66, 52, 88), btn: rgb(62, 50, 84), accent: rgb(192, 124, 255),
-});
+#[cfg(feature = "ultra")]
+const AURORA: Theme = theme_of("aurora", "violet to rose", Kind::Gradient, Some(12.0), "Candara", [rgb(24, 18, 40), rgb(46, 22, 48), rgb(34, 20, 58), rgb(37, 30, 56), rgb(168, 156, 196), rgb(246, 240, 250), rgb(144, 133, 169), rgb(112, 226, 160), rgb(255, 112, 142), rgb(246, 190, 110), rgb(66, 52, 88), rgb(62, 50, 84), rgb(192, 124, 255)]);
 
-const DUSK: Theme = theme!("dusk", "indigo to plum", Kind::Gradient, Some(14.0), "Cambria", {
-    bg: rgb(22, 18, 46), bg_to: rgb(58, 26, 58), bg_mid: rgb(40, 20, 66), card: rgb(36, 28, 62),
-    label: rgb(164, 152, 196), price: rgb(244, 238, 252), dim: rgb(126, 114, 156),
-    up: rgb(108, 220, 164), down: rgb(255, 116, 140), amber: rgb(246, 190, 110),
-    guide: rgb(64, 50, 90), btn: rgb(60, 46, 86), accent: rgb(190, 120, 255),
-});
+#[cfg(feature = "ultra")]
+const DUSK: Theme = theme_of("dusk", "indigo to plum", Kind::Gradient, Some(14.0), "Cambria", [rgb(22, 18, 46), rgb(58, 26, 58), rgb(40, 20, 66), rgb(36, 28, 62), rgb(164, 152, 196), rgb(244, 238, 252), rgb(148, 136, 179), rgb(108, 220, 164), rgb(255, 116, 140), rgb(246, 190, 110), rgb(64, 50, 90), rgb(60, 46, 86), rgb(190, 120, 255)]);
 
-const OCEAN: Theme = theme!("ocean", "teal to deep blue", Kind::Gradient, Some(16.0), "Corbel", {
-    bg: rgb(10, 34, 42), bg_to: rgb(8, 18, 40), bg_mid: rgb(6, 30, 52), card: rgb(16, 44, 56),
-    label: rgb(138, 172, 184), price: rgb(232, 246, 250), dim: rgb(100, 132, 146),
-    up: rgb(96, 222, 168), down: rgb(244, 104, 116), amber: rgb(240, 190, 96),
-    guide: rgb(26, 58, 74), btn: rgb(24, 54, 70), accent: rgb(80, 208, 214),
-});
+#[cfg(feature = "ultra")]
+const OCEAN: Theme = theme_of("ocean", "teal to deep blue", Kind::Gradient, Some(16.0), "Corbel", [rgb(10, 34, 42), rgb(8, 18, 40), rgb(6, 30, 52), rgb(16, 44, 56), rgb(138, 172, 184), rgb(232, 246, 250), rgb(117, 150, 163), rgb(96, 222, 168), rgb(244, 104, 116), rgb(240, 190, 96), rgb(26, 58, 74), rgb(24, 54, 70), rgb(80, 208, 214)]);
 
-const EMBER: Theme = theme!("ember", "charcoal to rust", Kind::Gradient, Some(14.0), "Franklin Gothic Medium", {
-    bg: rgb(26, 20, 18), bg_to: rgb(48, 22, 16), bg_mid: rgb(38, 18, 12), card: rgb(38, 28, 24),
-    label: rgb(176, 152, 138), price: rgb(248, 238, 230), dim: rgb(134, 112, 100),
-    up: rgb(128, 216, 144), down: rgb(250, 118, 92), amber: rgb(248, 180, 88),
-    guide: rgb(64, 44, 36), btn: rgb(62, 42, 34), accent: rgb(255, 150, 80),
-});
+#[cfg(feature = "ultra")]
+const EMBER: Theme = theme_of("ember", "charcoal to rust", Kind::Gradient, Some(14.0), "Franklin Gothic Medium", [rgb(26, 20, 18), rgb(48, 22, 16), rgb(38, 18, 12), rgb(38, 28, 24), rgb(176, 152, 138), rgb(248, 238, 230), rgb(153, 130, 117), rgb(128, 216, 144), rgb(250, 118, 92), rgb(248, 180, 88), rgb(64, 44, 36), rgb(62, 42, 34), rgb(255, 150, 80)]);
 
-const GLASS: Theme = theme!("glass", "light, cool and airy", Kind::Gradient, Some(18.0), "Segoe UI Variable", {
-    bg: rgb(236, 242, 248), bg_to: rgb(214, 226, 240), bg_mid: rgb(226, 236, 246), card: rgb(252, 254, 255),
-    label: rgb(87, 100, 115), price: rgb(20, 28, 40), dim: rgb(134, 148, 164),
-    up: rgb(18, 132, 96), down: rgb(190, 52, 72), amber: rgb(160, 112, 20),
-    guide: rgb(200, 214, 230), btn: rgb(226, 236, 246), accent: rgb(44, 110, 220),
-});
+#[cfg(feature = "ultra")]
+const GLASS: Theme = theme_of("glass", "light, cool and airy", Kind::Gradient, Some(18.0), "Segoe UI Variable", [rgb(236, 242, 248), rgb(214, 226, 240), rgb(226, 236, 246), rgb(252, 254, 255), rgb(87, 100, 115), rgb(20, 28, 40), rgb(87, 100, 115), rgb(18, 132, 96), rgb(190, 52, 72), rgb(152, 106, 19), rgb(200, 214, 230), rgb(226, 236, 246), rgb(38, 95, 189)]);
 
 // ---------------------------------------------------------------- animated: bg -> bg_to -> bg_mid
 
-const DRIFT: Theme = theme!("drift", "blue, indigo, violet", Kind::Animated, Some(12.0), "Bahnschrift", {
-    bg: rgb(16, 20, 44), bg_to: rgb(30, 24, 62), bg_mid: rgb(44, 26, 58), card: rgb(26, 30, 58),
-    label: rgb(152, 164, 200), price: rgb(236, 242, 255), dim: rgb(112, 124, 160),
-    up: rgb(96, 224, 180), down: rgb(244, 110, 140), amber: rgb(244, 192, 104),
-    guide: rgb(48, 54, 90), btn: rgb(44, 50, 86), accent: rgb(120, 180, 255),
-});
+#[cfg(feature = "ultra")]
+const DRIFT: Theme = theme_of("drift", "blue, indigo, violet", Kind::Animated, Some(12.0), "Bahnschrift", [rgb(16, 20, 44), rgb(30, 24, 62), rgb(44, 26, 58), rgb(26, 30, 58), rgb(152, 164, 200), rgb(236, 242, 255), rgb(125, 137, 173), rgb(96, 224, 180), rgb(244, 110, 140), rgb(244, 192, 104), rgb(48, 54, 90), rgb(44, 50, 86), rgb(120, 180, 255)]);
 
-const PULSE: Theme = theme!("pulse", "charcoal, violet breath", Kind::Animated, Some(16.0), "Segoe UI", {
-    bg: rgb(18, 18, 22), bg_to: rgb(30, 26, 44), bg_mid: rgb(22, 20, 28), card: rgb(34, 34, 42),
-    label: rgb(156, 156, 170), price: rgb(242, 242, 248), dim: rgb(116, 116, 130),
-    up: rgb(96, 214, 150), down: rgb(244, 104, 120), amber: rgb(240, 186, 88),
-    guide: rgb(58, 56, 70), btn: rgb(56, 54, 68), accent: rgb(198, 130, 255),
-});
+#[cfg(feature = "ultra")]
+const PULSE: Theme = theme_of("pulse", "charcoal, violet breath", Kind::Animated, Some(16.0), "Segoe UI", [rgb(18, 18, 22), rgb(30, 26, 44), rgb(22, 20, 28), rgb(34, 34, 42), rgb(156, 156, 170), rgb(242, 242, 248), rgb(138, 138, 152), rgb(96, 214, 150), rgb(244, 104, 120), rgb(240, 186, 88), rgb(58, 56, 70), rgb(56, 54, 68), rgb(198, 130, 255)]);
 
-const VAPOR: Theme = theme!("vaporwave", "magenta and cyan", Kind::Animated, Some(6.0), "Cascadia Code", {
-    bg: rgb(30, 14, 42), bg_to: rgb(14, 38, 58), bg_mid: rgb(52, 16, 48), card: rgb(44, 22, 58),
-    label: rgb(196, 160, 214), price: rgb(255, 246, 255), dim: rgb(150, 120, 172),
-    up: rgb(110, 240, 214), down: rgb(255, 110, 190), amber: rgb(255, 200, 120),
-    guide: rgb(66, 38, 84), btn: rgb(62, 34, 80), accent: rgb(90, 240, 255),
-});
+#[cfg(feature = "ultra")]
+const VAPOR: Theme = theme_of("vaporwave", "magenta and cyan", Kind::Animated, Some(6.0), "Cascadia Code", [rgb(30, 14, 42), rgb(14, 38, 58), rgb(52, 16, 48), rgb(44, 22, 58), rgb(196, 160, 214), rgb(255, 246, 255), rgb(160, 129, 181), rgb(110, 240, 214), rgb(255, 110, 190), rgb(255, 200, 120), rgb(66, 38, 84), rgb(62, 34, 80), rgb(90, 240, 255)]);
 
-const AURORA_LIVE: Theme = theme!("aurora-live", "green and violet", Kind::Animated, Some(10.0), "Candara", {
-    bg: rgb(10, 26, 26), bg_to: rgb(30, 18, 48), bg_mid: rgb(14, 40, 34), card: rgb(22, 40, 42),
-    label: rgb(146, 180, 182), price: rgb(236, 250, 246), dim: rgb(104, 140, 142),
-    up: rgb(116, 240, 176), down: rgb(250, 110, 132), amber: rgb(244, 200, 110),
-    guide: rgb(34, 62, 64), btn: rgb(32, 58, 60), accent: rgb(150, 255, 200),
-});
+#[cfg(feature = "ultra")]
+const AURORA_LIVE: Theme = theme_of("aurora-live", "green and violet", Kind::Animated, Some(10.0), "Candara", [rgb(10, 26, 26), rgb(30, 18, 48), rgb(14, 40, 34), rgb(22, 40, 42), rgb(146, 180, 182), rgb(236, 250, 246), rgb(112, 148, 150), rgb(116, 240, 176), rgb(250, 110, 132), rgb(244, 200, 110), rgb(34, 62, 64), rgb(32, 58, 60), rgb(150, 255, 200)]);
 
-const SUNSET: Theme = theme!("sunset", "amber through purple", Kind::Animated, Some(14.0), "Georgia", {
-    bg: rgb(40, 18, 14), bg_to: rgb(46, 16, 44), bg_mid: rgb(70, 34, 12), card: rgb(52, 26, 24),
-    label: rgb(200, 160, 140), price: rgb(255, 240, 226), dim: rgb(158, 118, 100),
-    up: rgb(130, 222, 150), down: rgb(255, 120, 100), amber: rgb(255, 196, 92),
-    guide: rgb(74, 38, 32), btn: rgb(72, 36, 30), accent: rgb(255, 170, 90),
-});
+#[cfg(feature = "ultra")]
+const SUNSET: Theme = theme_of("sunset", "amber through purple", Kind::Animated, Some(14.0), "Georgia", [rgb(40, 18, 14), rgb(46, 16, 44), rgb(70, 34, 12), rgb(52, 26, 24), rgb(200, 160, 140), rgb(255, 240, 226), rgb(179, 139, 120), rgb(130, 222, 150), rgb(255, 120, 100), rgb(255, 196, 92), rgb(74, 38, 32), rgb(72, 36, 30), rgb(255, 170, 90)]);
 
 // ---------------------------------------------------------------- retro: chunky, bitmap faces
 
-const EGA: Theme = theme!("ega", "EGA 16-colour, cyan", Kind::Pixel, Some(8.0), "Terminal", {
-    bg: rgb(0, 0, 42), bg_to: rgb(0, 0, 20), bg_mid: rgb(0, 0, 30), card: rgb(0, 0, 84),
-    label: rgb(107, 107, 255), price: rgb(255, 255, 255), dim: rgb(85, 85, 170),
-    up: rgb(85, 255, 85), down: rgb(255, 85, 85), amber: rgb(255, 255, 85),
-    guide: rgb(0, 0, 120), btn: rgb(0, 0, 140), accent: rgb(85, 255, 255),
-});
+#[cfg(feature = "ultra")]
+const EGA: Theme = theme_of("ega", "EGA 16-colour, cyan", Kind::Pixel, Some(8.0), "Terminal", [rgb(0, 0, 42), rgb(0, 0, 20), rgb(0, 0, 30), rgb(0, 0, 84), rgb(107, 107, 255), rgb(255, 255, 255), rgb(107, 107, 255), rgb(85, 255, 85), rgb(255, 85, 85), rgb(255, 255, 85), rgb(0, 0, 120), rgb(0, 0, 140), rgb(85, 255, 255)]);
 
-const AMBER: Theme = theme!("amber-crt", "amber phosphor", Kind::Pixel, Some(7.0), "Terminal", {
-    bg: rgb(18, 11, 2), bg_to: rgb(10, 6, 1), bg_mid: rgb(14, 8, 1), card: rgb(30, 18, 3),
-    label: rgb(190, 120, 30), price: rgb(255, 196, 96), dim: rgb(140, 88, 20),
-    up: rgb(255, 214, 120), down: rgb(214, 88, 24), amber: rgb(255, 176, 48),
-    guide: rgb(46, 28, 6), btn: rgb(44, 26, 5), accent: rgb(255, 176, 48),
-});
+#[cfg(feature = "ultra")]
+const AMBER: Theme = theme_of("amber-crt", "amber phosphor", Kind::Pixel, Some(7.0), "Terminal", [rgb(18, 11, 2), rgb(10, 6, 1), rgb(14, 8, 1), rgb(30, 18, 3), rgb(190, 120, 30), rgb(255, 196, 96), rgb(179, 113, 28), rgb(255, 214, 120), rgb(214, 88, 24), rgb(255, 176, 48), rgb(46, 28, 6), rgb(44, 26, 5), rgb(255, 176, 48)]);
 
-const PHOSPHOR: Theme = theme!("phosphor", "green phosphor", Kind::Pixel, Some(7.0), "Lucida Console", {
-    bg: rgb(3, 10, 4), bg_to: rgb(2, 6, 3), bg_mid: rgb(3, 8, 3), card: rgb(8, 20, 10),
-    label: rgb(90, 160, 100), price: rgb(190, 255, 196), dim: rgb(64, 116, 72),
-    up: rgb(140, 255, 150), down: rgb(255, 96, 88), amber: rgb(200, 255, 140),
-    guide: rgb(20, 44, 26), btn: rgb(18, 40, 22), accent: rgb(140, 255, 150),
-});
+#[cfg(feature = "ultra")]
+const PHOSPHOR: Theme = theme_of("phosphor", "green phosphor", Kind::Pixel, Some(7.0), "Lucida Console", [rgb(3, 10, 4), rgb(2, 6, 3), rgb(3, 8, 3), rgb(8, 20, 10), rgb(90, 160, 100), rgb(190, 255, 196), rgb(78, 139, 87), rgb(140, 255, 150), rgb(255, 96, 88), rgb(200, 255, 140), rgb(20, 44, 26), rgb(18, 40, 22), rgb(140, 255, 150)]);
 
-const GAMEBOY: Theme = theme!("gameboy", "four shades of green", Kind::Pixel, Some(10.0), "Fixedsys", {
-    bg: rgb(15, 56, 15), bg_to: rgb(10, 38, 10), bg_mid: rgb(12, 47, 12), card: rgb(48, 98, 48),
-    label: rgb(190, 220, 70), price: rgb(214, 232, 140), dim: rgb(96, 130, 60),
-    up: rgb(190, 230, 80), down: rgb(236, 145, 122), amber: rgb(220, 190, 60),
-    guide: rgb(60, 110, 60), btn: rgb(56, 112, 56), accent: rgb(155, 188, 15),
-});
+#[cfg(feature = "ultra")]
+const GAMEBOY: Theme = theme_of("gameboy", "four shades of green", Kind::Pixel, Some(10.0), "Fixedsys", [rgb(15, 56, 15), rgb(10, 38, 10), rgb(12, 47, 12), rgb(48, 98, 48), rgb(190, 220, 70), rgb(214, 232, 140), rgb(190, 220, 70), rgb(190, 230, 80), rgb(236, 145, 122), rgb(229, 207, 111), rgb(60, 110, 60), rgb(56, 112, 56), rgb(197, 216, 116)]);
 
-const C64: Theme = theme!("c64", "breadbin blue", Kind::Pixel, Some(9.0), "Fixedsys", {
-    bg: rgb(53, 40, 121), bg_to: rgb(32, 24, 82), bg_mid: rgb(42, 32, 101), card: rgb(66, 50, 140),
-    label: rgb(138, 172, 255), price: rgb(164, 190, 255), dim: rgb(96, 116, 200),
-    up: rgb(140, 230, 160), down: rgb(255, 120, 120), amber: rgb(240, 220, 100),
-    guide: rgb(78, 62, 160), btn: rgb(74, 58, 150), accent: rgb(255, 255, 255),
-});
+#[cfg(feature = "ultra")]
+const C64: Theme = theme_of("c64", "breadbin blue", Kind::Pixel, Some(9.0), "Fixedsys", [rgb(53, 40, 121), rgb(32, 24, 82), rgb(42, 32, 101), rgb(66, 50, 140), rgb(138, 172, 255), rgb(164, 190, 255), rgb(138, 172, 255), rgb(140, 230, 160), rgb(255, 120, 120), rgb(240, 220, 100), rgb(78, 62, 160), rgb(74, 58, 150), rgb(255, 255, 255)]);
 
 /// The estate palette: PC-98's 16 colours with the canon's single gold accent.
-const PC98: Theme = theme!("pc98", "PC-98, gold accent", Kind::Pixel, Some(8.0), "MS Gothic", {
-    bg: rgb(6, 6, 10), bg_to: rgb(0, 0, 4), bg_mid: rgb(3, 3, 7), card: rgb(20, 20, 30),
-    label: rgb(170, 170, 170), price: rgb(255, 255, 255), dim: rgb(110, 110, 120),
-    up: rgb(85, 255, 85), down: rgb(255, 85, 85), amber: rgb(255, 205, 90),
-    guide: rgb(60, 60, 80), btn: rgb(40, 40, 60), accent: rgb(255, 205, 90),
-});
+#[cfg(feature = "ultra")]
+const PC98: Theme = theme_of("pc98", "PC-98, gold accent", Kind::Pixel, Some(8.0), "MS Gothic", [rgb(6, 6, 10), rgb(0, 0, 4), rgb(3, 3, 7), rgb(20, 20, 30), rgb(170, 170, 170), rgb(255, 255, 255), rgb(127, 127, 135), rgb(85, 255, 85), rgb(255, 85, 85), rgb(255, 205, 90), rgb(60, 60, 80), rgb(40, 40, 60), rgb(255, 205, 90)]);
 
-/// The whole catalogue, in menu order: basic, gradients, animated, retro.
+/// The Ultra catalogue in menu order (basic, gradients, animated, retro).
+#[cfg(feature = "ultra")]
 pub const ALL: [Theme; 26] = [
     MIDNIGHT, INK, SLATE, MOSS, OXBLOOD, TAUPE, PAPER, SAND, MONO, //
     GRAPHITE, AURORA, DUSK, OCEAN, EMBER, GLASS, //
     DRIFT, PULSE, VAPOR, AURORA_LIVE, SUNSET, //
     EGA, AMBER, PHOSPHOR, GAMEBOY, C64, PC98,
 ];
+
+#[cfg(not(feature = "ultra"))]
+pub const ALL: [Theme; 1] = [MIDNIGHT];
 
 /// The catalogue entry a config names, or the classic look if the name is unknown.
 pub fn resolve(name: &str) -> &'static Theme {
@@ -796,8 +695,11 @@ mod tests {
     #[test]
     fn unknown_theme_names_fall_back_to_the_classic_look() {
         assert_eq!(resolve("midnight").name, "midnight");
-        assert_eq!(resolve("aurora").name, "aurora");
-        assert_eq!(resolve("pc98").name, "pc98");
+        #[cfg(feature = "ultra")]
+        {
+            assert_eq!(resolve("aurora").name, "aurora");
+            assert_eq!(resolve("pc98").name, "pc98");
+        }
         assert_eq!(resolve("no-such-theme").name, MIDNIGHT.name);
         assert_eq!(index_of("nonsense"), 0);
     }
@@ -840,6 +742,29 @@ mod tests {
 
     fn worst(fg: COLORREF, t: &Theme) -> f64 {
         backgrounds(t).into_iter().map(|b| crate::contrast::ratio(fg, b)).fold(f64::MAX, f64::min)
+    }
+
+    // The panel draws three more colours as text at 9 pt: `dim` (card tags, axis labels, the
+    // footer, stale strip prices), `accent` (the chart note, the zone button, hover prices) and
+    // `amber` (the stale tag on a card). `guide` draws lines only, so it keeps no floor. The
+    // settings window already forces its hint text to the same floor (`settings::palette`); the
+    // panel holds its palette data to it too.
+    #[test]
+    fn every_secondary_text_colour_reads_on_its_background() {
+        use crate::contrast::{ratio, TEXT_MIN};
+        let mut bad = Vec::new();
+        for t in ALL {
+            for (what, r) in [
+                ("dim", worst(t.dim, &t)),
+                ("accent", worst(t.accent, &t)),
+                ("amber", ratio(t.amber, t.card)),
+            ] {
+                if r < TEXT_MIN {
+                    bad.push(format!("{} {what} {r:.2} (needs {TEXT_MIN})", t.name));
+                }
+            }
+        }
+        assert!(bad.is_empty(), "below the text floor: {bad:?}");
     }
 
     #[test]
@@ -930,6 +855,7 @@ mod tests {
         }
     }
 
+    #[cfg(feature = "ultra")]
     #[test]
     fn names_are_unique_and_every_tier_is_populated() {
         for (i, t) in ALL.iter().enumerate() {
@@ -984,6 +910,7 @@ mod tests {
         assert_eq!(font_of(&MIDNIGHT, Some("Georgia")), "Georgia");
         assert_eq!(font_of(&MIDNIGHT, Some("georgia")), "Georgia", "case does not matter");
         assert_eq!(font_of(&MIDNIGHT, Some("Comic Sans")), "Bahnschrift", "unknown faces are refused");
+        #[cfg(feature = "ultra")]
         assert_eq!(font_of(&EGA, Some("Consolas")), "Consolas");
     }
 
@@ -1002,17 +929,23 @@ mod tests {
         assert_eq!(breath.brushes.len(), BREATH_BANDS * 3 + 1);
         assert!(breath.slide);
 
-        // A moving ramp is the same ring, spread across 96 bands.
-        let ring = Gradient::new(&DRIFT);
-        assert_eq!(ring.bands, RING_SEGMENT * 3);
-        assert_eq!(ring.brushes.len(), RING_SEGMENT * 3 + 1);
-        assert!(ring.slide);
+        // A moving ramp is the same ring, spread across 96 bands. (Ultra catalogue only.)
+        #[cfg(feature = "ultra")]
+        {
+            let ring = Gradient::new(&DRIFT);
+            assert_eq!(ring.bands, RING_SEGMENT * 3);
+            assert_eq!(ring.brushes.len(), RING_SEGMENT * 3 + 1);
+            assert!(ring.slide);
+        }
 
-        // Retro keeps sixteen chunky bands and slides the ring through them.
-        let pixel = Gradient::new(&EGA);
-        assert_eq!(pixel.bands, PIXEL_BANDS);
-        assert_eq!(pixel.brushes.len(), PIXEL_BANDS * 3 + 1);
-        assert!(pixel.slide);
+        // Retro keeps sixteen chunky bands and slides the ring through them. (Ultra only.)
+        #[cfg(feature = "ultra")]
+        {
+            let pixel = Gradient::new(&EGA);
+            assert_eq!(pixel.bands, PIXEL_BANDS);
+            assert_eq!(pixel.brushes.len(), PIXEL_BANDS * 3 + 1);
+            assert!(pixel.slide);
+        }
     }
 
     #[test]

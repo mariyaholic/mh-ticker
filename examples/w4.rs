@@ -2,14 +2,11 @@
 //! palettes, and panel zoom) into the directory given as the first argument.
 //!
 //!     cargo run --release --example w4 --features shots -- shots/
+//!
+//! This example requires `shots` and `ultra`. The default features enable `ultra`, so
+//! `--features shots` works with defaults. With defaults disabled, use
+//! `--no-default-features --features "shots ultra"`.
 
 fn main() {
-    let dir = std::env::args().nth(1).unwrap_or_else(|| "shots".to_string());
-    match mh_ticker::shot::write_w4(std::path::Path::new(&dir)) {
-        Ok(n) => println!("{n} pictures in {dir}"),
-        Err(e) => {
-            eprintln!("w4: {e}");
-            std::process::exit(1);
-        }
-    }
+    mh_ticker::shot::run_dir_arg("w4", mh_ticker::shot::write_w4);
 }

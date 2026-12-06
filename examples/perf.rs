@@ -1,14 +1,18 @@
 //! Time the hot paths of the panel painter. Under Wine the GDI half is emulated, so read the numbers
 //! as a ratio between runs, not as Windows milliseconds; the `fold` line is plain CPU and is real.
 //!
+//! This example requires `shots` and `ultra`. The default features enable `ultra`, so
+//! `--features shots` works with defaults. With defaults disabled, use
+//! `--no-default-features --features "shots ultra"`.
+//!
 //! ```text
 //! cargo run --release --example perf --features shots
 //! ```
 
-#[cfg(not(feature = "shots"))]
+#[cfg(not(all(feature = "shots", feature = "ultra")))]
 fn main() {}
 
-#[cfg(feature = "shots")]
+#[cfg(all(feature = "shots", feature = "ultra"))]
 fn main() {
     use mh_ticker::shot;
     let iters = 200;

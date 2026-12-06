@@ -16,10 +16,18 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Native Windows tests
+      - name: Test all features
         run: cargo test --locked --all-features
-      - name: Build both products without publishing
-        run: cargo build --locked --release --bins
+      - name: Test without default features
+        run: cargo test --locked --no-default-features
+      - name: Lint default features
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Lint without default features
+        run: cargo clippy --locked --no-default-features --all-targets -- -D warnings
+      - name: Build lean Classic
+        run: cargo build --locked --release --no-default-features --bin MH_Ticker
+      - name: Build full Ultra
+        run: cargo build --locked --release --bin MH_Ticker_Ultra
       - name: Upload Classic Windows build
         uses: actions/upload-artifact@v4
         with:

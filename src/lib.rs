@@ -20,10 +20,15 @@
 // handles (`HDC`, `HWND`, `HBRUSH`) from becoming something a caller can dereference, which is what
 // `clippy::not_unsafe_ptr_arg_deref` exists to prevent.
 pub mod config;
-/// The theme screenshot renderer. Off by default, and the only thing that needs a PNG encoder, so
-/// neither shipped binary links one. `cargo run --example shots --features shots`.
-#[cfg(feature = "shots")]
+/// The theme screenshot renderer requires both the `shots` and `ultra` features.
+/// With default features, run `cargo run --example shots --features shots`.
+/// With `--no-default-features`, pass `--features "shots ultra"`.
+#[cfg(all(feature = "shots", feature = "ultra"))]
 pub mod shot;
+#[cfg(feature = "ultra")]
+pub(crate) mod alerts;
+#[cfg(not(feature = "ultra"))]
+#[path = "alerts_stub.rs"]
 pub(crate) mod alerts;
 pub(crate) mod chartview;
 pub(crate) mod contrast;
@@ -37,7 +42,12 @@ pub(crate) mod governor;
 pub(crate) mod meter;
 pub(crate) mod probe;
 pub(crate) mod report;
+#[cfg(feature = "ultra")]
 pub(crate) mod retry;
+#[cfg(feature = "ultra")]
+pub(crate) mod watch;
+#[cfg(not(feature = "ultra"))]
+#[path = "watch_stub.rs"]
 pub(crate) mod watch;
 pub(crate) mod panel;
 pub(crate) mod pins;

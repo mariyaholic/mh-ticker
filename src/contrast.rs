@@ -50,13 +50,16 @@ pub struct SystemColours {
     pub hotlight: u32,
 }
 
-const fn bgr(r: u8, g: u8, b: u8) -> u32 {
+/// Pack one `COLORREF` (`0x00BBGGRR`) from its channels. The one copy: `updown` and the HC
+/// palettes below build their colours with it.
+pub(crate) const fn bgr(r: u8, g: u8, b: u8) -> u32 {
     r as u32 | (g as u32) << 8 | (b as u32) << 16
 }
 
 /// The "High Contrast Black" palette, as Windows 10 and 11 ship it. The still renderer and the
 /// tests use this and `HC_WHITE`, so the contrast theme is judged against two fixed palettes and
 /// never against whatever the machine running the test happens to have set.
+#[cfg(any(test, feature = "shots"))]
 pub const HC_BLACK: SystemColours = SystemColours {
     window: bgr(0, 0, 0),
     window_text: bgr(255, 255, 255),
@@ -69,6 +72,7 @@ pub const HC_BLACK: SystemColours = SystemColours {
 };
 
 /// The "High Contrast White" palette, as Windows 10 and 11 ship it.
+#[cfg(any(test, feature = "shots"))]
 pub const HC_WHITE: SystemColours = SystemColours {
     window: bgr(255, 255, 255),
     window_text: bgr(0, 0, 0),

@@ -3,14 +3,11 @@
 //! and never over it.
 //!
 //!     cargo run --release --example wide --features shots -- shots/
+//!
+//! This example requires `shots` and `ultra`. The default features enable `ultra`, so
+//! `--features shots` works with defaults. With defaults disabled, use
+//! `--no-default-features --features "shots ultra"`.
 
 fn main() {
-    let dir = std::env::args().nth(1).unwrap_or_else(|| "shots".to_string());
-    match mh_ticker::shot::write_wide(std::path::Path::new(&dir)) {
-        Ok(n) => println!("\n{n} pictures in {dir}"),
-        Err(e) => {
-            eprintln!("wide: {e}");
-            std::process::exit(1);
-        }
-    }
+    mh_ticker::shot::run_dir_arg("wide", mh_ticker::shot::write_wide);
 }

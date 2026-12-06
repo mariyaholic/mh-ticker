@@ -489,7 +489,7 @@ fn about(env: &Env) -> Vec<Control> {
 
 /// The page the still renderer draws: the default config with `theme`, two displays, an alert on the
 /// first two symbols and a webhook host.
-#[cfg(feature = "shots")]
+#[cfg(all(feature = "shots", feature = "ultra"))]
 pub(super) fn fixture(ultra: bool, theme_name: &str, section: Section) -> Vec<Control> {
     let mut cfg = Config::default();
     cfg.theme = theme_name.to_string();

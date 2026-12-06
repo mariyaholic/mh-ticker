@@ -100,7 +100,7 @@ fn snapshot(fresh: bool) -> Option<Snap> {
         let note = if u.view.note.is_empty() { theme::link_name(u.view.link).to_string() } else { u.view.note.clone() };
         (
             u.cfg.clone(),
-            u.profile.ultra,
+            u.profile.is_ultra(),
             u.mode != Mode::Strip,
             u.pick_open,
             u.undo.kind().map(|k| k.label()),
@@ -453,7 +453,7 @@ pub(super) fn close() {
 /// Run what an option stands for, exactly as its menu entry did.
 fn activate(hwnd: HWND, act: Act) {
     let main = main_hwnd();
-    let listed = with_ui(|u| Listed { open: u.mode != Mode::Strip, visible: u.cfg.strip_visible, top: u.cfg.topmost, picked: u.pick_open, ultra: u.profile.ultra });
+    let listed = with_ui(|u| Listed { open: u.mode != Mode::Strip, visible: u.cfg.strip_visible, top: u.cfg.topmost, picked: u.pick_open, ultra: u.profile.is_ultra() });
     unsafe { EnableWindow(hwnd, 0) };
     if let Some(listed) = listed {
         match &act {
@@ -793,7 +793,7 @@ unsafe extern "system" fn settings_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LP
                     s.hover = now;
                     invalidate(hwnd);
                 }
-                !std::mem::replace(&mut s.tracking, true)
+                arm_leave(&mut s.tracking)
             })
             .unwrap_or(false);
             if track {
@@ -1129,6 +1129,7 @@ mod tests {
         assert_eq!(key_scroll(0x41, &l), None);
     }
 
+    #[cfg(feature = "ultra")]
     #[test]
     fn the_class_name_is_per_build_so_classic_and_ultra_can_both_open_it() {
         // The two builds run side by side; a class name shared between them would still work because

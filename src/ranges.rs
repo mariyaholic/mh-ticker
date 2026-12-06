@@ -324,6 +324,7 @@ pub(crate) fn drop_idle(pts: Vec<(f64, Bar)>) -> Vec<(f64, Bar)> {
 }
 
 /// What the pane should say about one key.
+#[cfg_attr(not(any(feature = "ultra", test)), allow(dead_code))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Status {
     /// Cached, bars present. May be older than its time to live while a refresh is on its way.
@@ -355,6 +356,7 @@ pub struct Done {
 /// the 24 symbols the strip can hold, so coming back to a symbol and a range already seen is instant.
 /// Only the series on screen is ever asked for (`Book::want` is called for that key alone), so more
 /// room buys no traffic.
+#[cfg(any(feature = "ultra", test))]
 pub const MAX_SERIES: usize = 48;
 /// What a "full" series is sized at, in bars: about 1,100. A daily file is 260 bars to the year and an
 /// intraday one a few hundred; the parser's own ceiling (`SERIES_BARS`) is a guard against a payload
@@ -362,17 +364,21 @@ pub const MAX_SERIES: usize = 48;
 #[cfg_attr(not(test), allow(dead_code))] // the size arithmetic's input; only tests read it
 pub const FULL_SERIES_BARS: usize = 1_100;
 /// A bar in memory: six `f32`.
+#[cfg(any(feature = "ultra", test))]
 pub const BAR_BYTES: usize = std::mem::size_of::<Bar>();
 /// The cache's other ceiling, in bar bytes: 2 MB. [`MAX_SERIES`] full series come to 1.27 MB, so this
 /// only bites when files are far bigger than planned for (a 4,000-bar series is 96 KB); then the least
 /// recently used series go until the rest fit, and the newest always stays.
+#[cfg(any(feature = "ultra", test))]
 pub const MAX_CACHE_BYTES: usize = 2_000_000;
 /// After a failure, the same key is not asked for again for this long.
 pub const RETRY_AFTER_S: f64 = 30.0;
 /// A request that has been in flight this long is presumed lost (the worker's own timeout is 45 s),
 /// so the key can be asked for again. A late answer to it is then dropped (its generation is gone).
+#[cfg(any(feature = "ultra", test))]
 pub const LOST_AFTER_S: f64 = 120.0;
 
+#[cfg_attr(not(any(feature = "ultra", test)), allow(dead_code))]
 struct Cached {
     key: Key,
     series: Series,
@@ -380,6 +386,7 @@ struct Cached {
     used: Cell<u64>,
 }
 
+#[cfg_attr(not(any(feature = "ultra", test)), allow(dead_code))]
 struct Flying {
     key: Key,
     generation: u64,
@@ -396,6 +403,7 @@ struct Flying {
 ///     ^                 |  `----arrived(Err)--> failed(at) --(30 s)--want--> in flight
 ///     `-- forget / cancel / lost (120 s) ------'
 /// ```
+#[cfg_attr(not(any(feature = "ultra", test)), allow(dead_code))]
 #[derive(Default)]
 pub struct Book {
     cache: Vec<Cached>,
@@ -405,6 +413,7 @@ pub struct Book {
     next_generation: u64,
 }
 
+#[cfg(any(feature = "ultra", test))]
 impl Book {
     pub fn new() -> Book {
         Book::default()
@@ -538,18 +547,52 @@ impl Book {
     }
 }
 
+// Lean-release stand-in (no `ultra` feature, no test): the chart pane that asks for ranges is
+// Ultra-only, so no caller ever puts a request in flight here. The state machine above is the
+// real one; these methods keep the same signatures and answer empty.
+#[cfg(not(any(feature = "ultra", test)))]
+impl Book {
+    pub fn new() -> Book {
+        Book::default()
+    }
+
+    pub fn want(&mut self, _key: &Key, _now: f64) -> Option<Request> {
+        None
+    }
+
+    pub fn cancel(&mut self, _generation: u64) {}
+
+    pub fn arrived(&mut self, _generation: u64, _key: &Key, _result: Result<Series, String>, _now: f64) -> bool {
+        false
+    }
+
+    pub fn status(&self, _key: &Key) -> Status {
+        Status::Loading
+    }
+
+    pub fn get(&self, _key: &Key) -> Option<&Series> {
+        None
+    }
+
+    pub fn forget(&mut self, _symbols_still_shown: &[&str]) {}
+
+    pub fn retry_now(&mut self) {}
+}
+
 /// The two slots the UI and the worker share, behind one `Arc<Mutex<_>>` (the lock is held only to
 /// move a value in or out, never across I/O).
 ///
 /// * `request`: at most one request waiting for the worker. A new one **replaces** it: the user
 ///   clicked 5D, then 1Y, and the 5D fetch that never started is simply not made.
 /// * `done`: results the UI has not read yet, in order. The worker never waits for the UI.
+#[cfg_attr(not(any(feature = "ultra", test)), allow(dead_code))]
 #[derive(Default)]
 pub struct Slots {
     request: Option<Request>,
     done: Vec<Done>,
 }
 
+#[cfg(any(feature = "ultra", test))]
 impl Slots {
     /// Put `req` in the request slot and return the request it replaced, if the worker had not
     /// picked it up yet. The caller passes the replaced generation to [`Book::cancel`].
@@ -577,6 +620,22 @@ impl Slots {
     /// A fetch already running still delivers; the book then drops it if it was forgotten.
     pub fn clear_request(&mut self) -> Option<Request> {
         self.request.take()
+    }
+}
+
+// Lean-release stand-in: no worker is spawned in this build, so the slots stay empty.
+#[cfg(not(any(feature = "ultra", test)))]
+impl Slots {
+    pub fn submit(&mut self, _req: Request) -> Option<Request> {
+        None
+    }
+
+    pub fn take_done(&mut self) -> Vec<Done> {
+        Vec::new()
+    }
+
+    pub fn clear_request(&mut self) -> Option<Request> {
+        None
     }
 }
 

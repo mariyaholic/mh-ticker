@@ -28,9 +28,7 @@ pub fn same_command(stored: &str, current: &str) -> bool {
 const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 
 #[cfg(windows)]
-fn wide(s: &str) -> Vec<u16> {
-    s.encode_utf16().chain(std::iter::once(0)).collect()
-}
+use crate::ui::wide;
 
 /// This exe's Run command, or None when its path cannot be read.
 #[cfg(windows)]

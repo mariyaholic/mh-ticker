@@ -11,10 +11,8 @@
 //!   themes and a darker one for light themes. The test in `theme.rs` holds every pairing to 3 to 1
 //!   on every background of every theme.
 
-/// Colours are Win32 `COLORREF` values (`0x00BBGGRR`).
-const fn bgr(r: u8, g: u8, b: u8) -> u32 {
-    r as u32 | (g as u32) << 8 | (b as u32) << 16
-}
+// Colours are Win32 `COLORREF` values (`0x00BBGGRR`); `bgr` packs one.
+use crate::contrast::bgr;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum UpDown {
