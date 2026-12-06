@@ -24,6 +24,10 @@ pub mod config;
 /// neither shipped binary links one. `cargo run --example shots --features shots`.
 #[cfg(feature = "shots")]
 pub mod shot;
+#[cfg(feature = "ultra")]
+pub(crate) mod alerts;
+#[cfg(not(feature = "ultra"))]
+#[path = "alerts_stub.rs"]
 pub(crate) mod alerts;
 pub(crate) mod chartview;
 pub(crate) mod contrast;
@@ -37,7 +41,12 @@ pub(crate) mod governor;
 pub(crate) mod meter;
 pub(crate) mod probe;
 pub(crate) mod report;
+#[cfg(feature = "ultra")]
 pub(crate) mod retry;
+#[cfg(feature = "ultra")]
+pub(crate) mod watch;
+#[cfg(not(feature = "ultra"))]
+#[path = "watch_stub.rs"]
 pub(crate) mod watch;
 pub(crate) mod panel;
 pub(crate) mod pins;

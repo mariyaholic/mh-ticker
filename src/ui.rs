@@ -666,7 +666,7 @@ fn face_of(theme: &Theme, cfg: &Config, ultra: bool) -> &'static str {
 
 /// The palette the config names and the face that goes with it. Resolved together, because a face
 /// read off the palette still on screen is the previous theme's.
-#[cfg(test)]
+#[cfg(all(test, feature = "ultra"))]
 fn selected_look(cfg: &Config, ultra: bool) -> (&'static Theme, &'static str) {
     selected_look_with(cfg, ultra, None)
 }
@@ -1492,6 +1492,7 @@ mod tooltip_tests {
         Cell { label: label.into(), digits: 0, quote: Some(quote), stale }
     }
 
+    #[cfg(feature = "ultra")]
     #[test]
     fn every_surface_agrees_on_closed_at_every_age() {
         use crate::alerts::overview;

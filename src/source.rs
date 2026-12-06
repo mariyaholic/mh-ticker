@@ -323,6 +323,7 @@ pub fn spawn_ranges(slots: Arc<Mutex<Slots>>, notify: Box<dyn Fn() + Send + Sync
 ///
 /// Errors are reduced to "HTTP <code>" or "network" on purpose: `ureq`'s own message can echo the
 /// URL, and for a webhook the URL *is* the credential.
+#[cfg(feature = "ultra")]
 pub fn post(url: &str, body: &str, content_type: &str, timeout_s: u64) -> Result<(), String> {
     let tls = native_tls::TlsConnector::new().map_err(|_| "tls".to_string())?;
     let agent = ureq::AgentBuilder::new()
