@@ -1,23 +1,12 @@
 
 <!-- uika:law:begin -->
-## Uika estate law (generated — do not edit inside the markers)
-
-This repo is part of the Uika estate. The estate layer lives in the harness homes; this
-block carries only what every session here must obey. Edit the source (Uika `estate.json`),
-never this block; `uika docs render` regenerates it.
-
-- **Session start:** freshness scan (mtime-first), then read `WORKSTACK.md` and `LEARNINGS.md` before heavy builds or tool runs.
-- **Handoff:** one 6-line block in the WORKSTACK thread — `From→To / Done / Next / Files / Verify / Blockers` (skills/handoff-protocol).
-- **Names:** handle `<harness>.<role>`; harness ∈ {claude, codex, opencode, cline, gemini, commandcode, dsh, freebuff, mimo, hermes}; role ∈ {tower, scout, impl, review, judge}. Model is a field, never a name.
-- **Branches:** `<feat|fix|docs|chore>/<kebab-topic>`, ≤ 4 words, no agent names. Never push or rewrite main.
-- **Posture:** near-autopilot, secrets egress-locked, self-edit lock full.
-- **Find things:** `uika find` / `uika where` before exploring; `uika path` / `uika layout` for where a file goes.
-- **Incidents (Encore SIM, ADR-0071):** on unexpected failure, OOM (`exit 137`), timeout (`600s`), CI/audit failure, or non-obvious workaround, append a structured SIM entry (`Area`, `Problem cluster`, `Root cause`, `Rationale`, `Predicted vs observed`, `Provenance`) to `LEARNINGS.md` in the same PR (never only in `WORKSTACK.md` or scratch notes); if none occurred, note `no new SIM incident`.
-- **Prose:** in chat replies, files, code comments, commits and product text, never write a negation-first reveal, significance designation, abstraction agency, deferred noun, coy or thesis-shaped header, aphoristic closer, straw-man knockdown, fragment cadence, dressed metaphor or label-first framing (skills/plain-prose, ADR-0062).
-- **Native rendering (ADR-0077):** use Chromium and WebView2 only for UI prototyping and testing; rewrite production rendering in the app's native language; never adopt or ship Chromium, WebView2, Electron, or any Chromium-based framework in any live build or update (skills/native-rendering).
-- **Finish:** run the wrap checklist (`uika session check` / `uika encore lint`); update `WORKSTACK.md` and `LEARNINGS.md`.
-
-Full laws: Uika `AGENTS.md` and `register/adr/`. Skills: skills/handoff-protocol, find-fast, estate-sync, plain-prose, native-rendering.
+## Uika estate law (generated; never this block)
+- **Session start:** on open-ended resumption or multi-file edits, run mtime freshness scan and read `WORKSTACK.md` (`LEARNINGS.md` before heavy builds if present); skip on scoped/named targets.
+- **Posture:** near-autopilot, secrets locked, self-edit lock full (governance files locked; `WORKSTACK.md` thread edits allowed, never its `Verification` section).
+- **Git & names:** `<harness>.<role>` ({claude, codex, opencode, cline, gemini, commandcode, dsh, freebuff, mimo, hermes}; {tower, scout, impl, review, judge}; model is a field); branch `<feat|fix|docs|chore>/<kebab>` (<= 4 words). Never push or rewrite main.
+- **Prose (ADR-0062):** direct claims with numbers and file names, noun-phrase headers, no metaphors (`skills/plain-prose`).
+- **Native rendering (ADR-0077):** Chromium/WebView2 for prototyping/testing only; ship native rendering in live builds (`skills/native-rendering`).
+- **Incidents & finish (ADR-0071):** log Encore SIM in `LEARNINGS.md` (if present) on failures, OOM, timeouts, or workarounds; update `WORKSTACK.md` with `From→To / Done / Next / Files / Verify / Blockers` and run repo tests (or `uika session check` if `uika` is on PATH).
 <!-- uika:generated from estate.json; edit the source, not this file -->
-<!-- uika:docs v1 · sha256:d31be9213273 -->
+<!-- uika:docs v1 · sha256:122c69acf9d1 -->
 <!-- uika:law:end -->
