@@ -1,0 +1,77 @@
+@font-face {
+  font-family: "Barlow";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/barlow-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow";
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/barlow-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow";
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/barlow-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/barlow-condensed-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/barlow-condensed-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Courier Prime";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/courier-prime-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Courier Prime";
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/courier-prime-700.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: dark;
+  --bg-ground: #10161b;
+  --bg-surface: #171f26;
+  --bg-control: #25313a;
+  --text: #f3f1e6;
+  --muted: #aac0c6;
+  --accent: #77e1cd;
+  --warning: #ffc44d;
+  --warning-ink: #10161b;
+  --negative: #ff947f;
+  --pc98: #bb9955;
+  --border-hi: rgba(243, 241, 230, 0.14);
+  --border-lo: rgba(6, 9, 12, 0.72);
+  --display: "Barlow Condensed", "Bahnschrift", "Arial Narrow", sans-serif;
+  --body: "Barlow", "Segoe UI", system-ui, sans-serif;
+  --mono: "Courier Prime", "Courier New", monospace;
+}
+
+[data-desk="paper"] {
+  color-scheme: light;
+  --bg-ground: #f7f5f0;
+  --bg-surface: #ffffff;
+  --bg-control: #e8e4da;
+  --text: #18181a;
+  --muted: #52524e;
+  --accent: #1d5c50;
+  --warning: #ffc44d;
+  --warning-ink: #10161b;
+  --negative: #a12a2a;
+  --pc98: #755616;
+  --border-hi: rgba(24, 24, 26, 0.19);
+  --border-lo: rgba(24, 24, 26, 0.28);
+}
