@@ -1,4 +1,4 @@
-import {find,pressed,query,imagePath,syncURL,reduced} from './common.mjs';
+import {find,pressed,query,imagePath,syncURL} from './common.mjs';
 import {palettes} from './palettes.mjs';
 
 const repeat = (n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
@@ -6,6 +6,13 @@ const rect = (x,y,w,h,color,opacity=1)=>`<rect x="${x}" y="${y}" width="${w}" he
 const path = (d,stroke,width=2,fill='none')=>`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
 const circle = (x,y,r,fill)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
 const nameOf = id=>({pc98:'PC-98',c64:'C64',ega:'EGA',gameboy:'Game Boy','amber-crt':'Amber CRT'}[id]??id.split('-').map(s=>s[0].toUpperCase()+s.slice(1)).join(' '));
+
+const tierNotes = {
+  Basic: 'Solid low-contrast palette tuned for reading beside a busy taskbar.',
+  Gradients: 'Layered color gradient panel with crisp price typography.',
+  Animated: 'Blends gently between three palette stops across a slow cycle.',
+  Retro: 'Classic computer and CRT-inspired look with bitmap-style type.'
+};
 
 function cover({id,tier,cycle,colors},n) {
   const [bg,to,mid,card,label,price,dim,up,down,amber,guide,btn,accent] = colors;
@@ -87,86 +94,46 @@ function cover({id,tier,cycle,colors},n) {
   return `<svg width="180" height="88" viewBox="0 0 180 88" aria-hidden="true" shape-rendering="${tier==='Retro'?'crispEdges':'geometricPrecision'}">${face}</svg>`;
 }
 
-const canvas = find('canvas');
-const ctx = canvas.getContext('2d');
-let timer,previous,visible,paused=false,elapsed=0;
-let ring, sample;
-function setSample(theme) {
-  sample = theme;
-  elapsed = 0;
-  const stops = theme.colors.slice(0,3).map(hex=>hex.slice(1).match(/../g).map(c=>parseInt(c,16)));
-  ring = stops.flatMap((start,i)=>Array.from({length:32},(_,j)=>{
-    const end = stops[(i+1)%3];
-    return `rgb(${start.map((v,k)=>Math.round(v+(end[k]-v)*j/32)).join(',')})`;
-  }));
-  ring.push(ring[0]);
-  find('#ring-name').textContent = `${nameOf(theme.id)} · ${theme.cycle} s`;
-  canvas.setAttribute('aria-label',`${nameOf(theme.id)} background ring with 96 bands`);
-  motion();
-}
-function paint() {
-  const offset = Math.floor((elapsed/1000/sample.cycle%1)*ring.length);
-  for (let i=0;i<96;i++) {
-    ctx.fillStyle = ring[(i+offset)%ring.length];
-    ctx.fillRect(i*4,0,4,112);
-  }
-  // Index marks identify the three stops as the start of the ring moves.
-  for (let i=0;i<3;i++) {
-    const x = (i*32-offset+ring.length)%ring.length*4;
-    ctx.fillStyle = sample.colors[12];
-    ctx.fillRect(x,0,2,18);
-    ctx.fillRect(x,94,2,18);
-    ctx.fillStyle = sample.colors[5];
-    ctx.font = '14px "Courier Prime"';
-    ctx.fillText(['bg','bg_to','bg_mid'][i],x+3,60);
-  }
-}
-function motion() {
-  clearInterval(timer);
-  find('#pause').hidden = reduced.matches;
-  find('#still').hidden = !reduced.matches;
-  if (reduced.matches) elapsed=0;
-  paint();
-  if (reduced.matches || !visible || paused || document.hidden) return;
-  previous = performance.now();
-  timer = setInterval(()=>{
-    const now=performance.now();
-    elapsed+=now-previous;
-    previous=now;
-    paint();
-  },100);
-}
-find('#pause').onclick = e=>{
-  paused=!paused;
-  e.target.textContent=paused?'Resume':'Pause';
-  motion();
-};
-new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;motion();}).observe(canvas);
-document.addEventListener('visibilitychange',motion);
-reduced.addEventListener('change',motion);
-
 const rack = find('#rack');
-for (const tier of new Set(palettes.map(t=>t.tier))) {
-  const list=palettes.filter(t=>t.tier===tier);
-  rack.insertAdjacentHTML('beforeend',`<div class="shelf" role="group" aria-label="${tier}">
-    <h3>${tier}<small>${String(list.length).padStart(2,'0')}</small></h3>
-    <div>${list.map((t,i)=>`<button data-theme="${t.id}" title="${t.font}, ${t.cycle} s cycle">
-      ${cover(t,i)}<span>${nameOf(t.id)}</span></button>`).join('')}</div></div>`);
+const tiers = ['All', ...new Set(palettes.map(t=>t.tier))];
+const counts = Object.fromEntries(tiers.map(tier => [tier, tier==='All' ? palettes.length : palettes.filter(t=>t.tier===tier).length]));
+const tierIndex = {};
+const cardsHTML = palettes.map(t => {
+  const n = (tierIndex[t.tier] ?? 0);
+  tierIndex[t.tier] = n + 1;
+  return `<button data-theme="${t.id}" data-tier="${t.tier}" title="${nameOf(t.id)} (${t.tier}, ${t.font})">
+    <span class="thumb">${cover(t,n)}</span><span class="label-row"><strong>${nameOf(t.id)}</strong><small>${t.tier}</small></span></button>`;
+}).join('');
+
+rack.innerHTML = `<div class="filter-bar" role="group" aria-label="Filter themes by tier">
+  ${tiers.map(tier => `<button data-filter="${tier}" aria-pressed="${tier==='All'}">${tier} <small>${counts[tier]}</small></button>`).join('')}
+</div><div class="rack-grid">${cardsHTML}</div>`;
+
+function setFilter(tier) {
+  for (const b of rack.querySelectorAll('[data-filter]')) pressed(b, b.dataset.filter===tier);
+  for (const card of rack.querySelectorAll('[data-theme]')) card.hidden = tier!=='All' && card.dataset.tier!==tier;
 }
+
 function select(t) {
-  for (const b of rack.querySelectorAll('button')) pressed(b,b.dataset.theme===t.id);
-  const img=find('#preview');
-  img.src=img.parentElement.href=imagePath(t.id);
-  img.alt=nameOf(t.id)+' quote panel';
-  find('#selection').textContent=nameOf(t.id);
-  find('#spec').textContent=`${t.tier} · ${t.font} · ${t.cycle} s cycle`;
-  find('#viewer').classList.toggle('retro',t.tier==='Retro');
-  find('#share-status').textContent='';
-  setSample(t.tier==='Animated'?t:palettes.find(p=>p.id==='drift'));
+  for (const b of rack.querySelectorAll('[data-theme]')) pressed(b, b.dataset.theme===t.id);
+  const img = find('#preview');
+  img.src = img.parentElement.href = imagePath(t.id);
+  img.alt = nameOf(t.id)+' quote panel';
+  find('#selection').textContent = nameOf(t.id);
+  find('#tier-badge').textContent = t.tier;
+  find('#font-badge').textContent = t.font;
+  find('#theme-desc').textContent = t.id==='pc98'
+    ? '16-color NEC PC-98 aesthetic with sharp bitmap lettering and an 8 s subtle cycle.'
+    : `${tierNotes[t.tier]} ${t.tier==='Animated' || t.tier==='Retro' ? `Cycle: ${t.cycle} s.` : ''}`.trim();
+  find('#viewer').classList.toggle('retro', t.tier==='Retro');
+  find('#share-status').textContent = '';
 }
+
 select(palettes.find(t=>t.id===query.get('theme'))??palettes.find(t=>t.id==='pc98'));
-rack.onclick = e=>{
-  const b=e.target.closest('button');
+rack.onclick = e => {
+  const filterBtn = e.target.closest('[data-filter]');
+  if (filterBtn) return setFilter(filterBtn.dataset.filter);
+  const b = e.target.closest('[data-theme]');
   if (!b) return;
   select(palettes.find(t=>t.id===b.dataset.theme));
   syncURL();
@@ -174,6 +141,6 @@ rack.onclick = e=>{
     find('#viewer').scrollIntoView({block:'start'});
   }
 };
-find('#loupe').onclick = e=>{
-  pressed(e.target,find('#viewer').classList.toggle('magnified'));
+find('#loupe').onclick = e => {
+  pressed(e.target, find('#viewer').classList.toggle('magnified'));
 };

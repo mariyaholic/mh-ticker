@@ -6,7 +6,7 @@ const imagePath = name => `./assets/images/${name}.png`;
 const query = new URLSearchParams(location.search);
 function previewURL() {
   const url = new URL(location.href);
-  url.search = new URLSearchParams({theme:find('#rack [aria-pressed=true]').dataset.theme,
+  url.search = new URLSearchParams({theme:find('#rack [data-theme][aria-pressed=true]').dataset.theme,
     range:find('.ranges [aria-pressed=true]').dataset.range});
   return url;
 }

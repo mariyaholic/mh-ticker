@@ -1,4 +1,3 @@
-import './desk.mjs';
 import './themes.mjs';
 import {palettes} from './palettes.mjs';
 import {find,pressed,query,reduced,imagePath,syncURL,previewURL,copy} from './common.mjs';
@@ -111,8 +110,8 @@ for (const button of document.querySelectorAll('[data-state]')) button.onclick =
   document.body.classList.toggle('stale',stale);
   find('#tray').setAttribute('aria-label',stale?'Stale quote':'Fresh quote');
   find('#value').textContent = stale?'XAU 3,880.04 USD':'BTC 65,161 USD';
-  find('#age').textContent = stale?'2h 58m 37s old · Closed':'8 s old · Live';
-  find('#alarm').textContent = stale?'Alert suppressed':'Alert ready';
+  find('#age').textContent = stale?'Market closed (2h 58m 37s ago)':'Updated 8 s ago';
+  find('#alarm').textContent = stale?'Last close kept, alerts silenced':'Alerts active';
 };
 copy('#copy',()=>find('.terminal code').textContent,'#copy-result');
 copy('#share',()=>{const url=previewURL();url.hash='themes';return url.href;},'#share-status');
