@@ -28,18 +28,6 @@
   font-display: swap;
   src: url("../assets/fonts/barlow-condensed-700.woff2") format("woff2");
 }
-@font-face {
-  font-family: "Courier Prime";
-  font-weight: 400;
-  font-display: swap;
-  src: url("../assets/fonts/courier-prime-400.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Courier Prime";
-  font-weight: 700;
-  font-display: swap;
-  src: url("../assets/fonts/courier-prime-700.woff2") format("woff2");
-}
 
 :root {
   color-scheme: dark;
@@ -57,7 +45,6 @@
   --border-lo: rgba(6, 9, 12, 0.72);
   --display: "Barlow Condensed", "Bahnschrift", "Arial Narrow", sans-serif;
   --body: "Barlow", "Segoe UI", system-ui, sans-serif;
-  --mono: "Courier Prime", "Courier New", monospace;
 }
 
 [data-desk="paper"] {

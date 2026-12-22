@@ -92,7 +92,10 @@ function setRange(button) {
   rangeButtons.forEach(opt=>pressed(opt,button===opt));
   const range = button.dataset.range;
   const img = find('#candles');
-  img.src = img.parentElement.href = button.href;
+  const nextSrc = `./assets/images/wide-range-${range.toLowerCase()}.webp`;
+  img.style.opacity = '0.4';
+  img.src = img.parentElement.href = nextSrc;
+  requestAnimationFrame(() => { img.style.opacity = '1'; });
   img.alt = `Ultra with S&P locked beside the ${range} candle chart`;
   find('#range-name').textContent = range;
 }
@@ -133,7 +136,7 @@ for (const link of document.querySelectorAll('[data-gallery]')) link.onclick = e
     ranges:rangeButtons.map(b=>['wide-range-'+b.dataset.range.toLowerCase(),'S&P · '+b.dataset.range]),
     access:[...document.querySelectorAll('.samples a')].map(a=>[a.getAttribute('href').split('/').pop().slice(0,-4),a.querySelector('img').alt])
   }[link.dataset.gallery];
-  index = captures.findIndex(([id])=>link.href.endsWith('/'+id+'.png'));
+  index = captures.findIndex(([id])=>link.href.includes('/'+id+'.'));
   pressed(find('#zoom'),false);
   showCapture();
   dialog.showModal();
@@ -150,17 +153,47 @@ dialog.onkeydown = e=>{
 };
 
 document.documentElement.classList.add('ready');
+const navLinks = [...document.querySelectorAll('header .links a[href^="#"]')];
+if (navLinks.length) {
+  const spy = () => {
+    let active = navLinks[0];
+    for (const a of navLinks) {
+      const el = find(a.getAttribute('href'));
+      if (el && el.getBoundingClientRect().top <= innerHeight * 0.32) active = a;
+    }
+    for (const a of navLinks) {
+      if (a === active) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    }
+  };
+  window.addEventListener('scroll', spy, {passive: true});
+  spy();
+}
 if (!reduced.matches) {
+  const revealTargets = [...document.querySelectorAll('[data-reveal],.line')];
+  const show = el => { el.classList.remove('waiting'); el.classList.add('in-view'); };
   const observer = new IntersectionObserver(entries=>{
     for (const entry of entries) if (entry.isIntersecting) {
-      entry.target.classList.remove('waiting');
+      show(entry.target);
       observer.unobserve(entry.target);
     }
-  },{rootMargin:'40px'});
-  for (const block of document.querySelectorAll('[data-reveal],.line,.shelf')) {
-    if (block.getBoundingClientRect().top<innerHeight) continue;
+  },{rootMargin:'80px'});
+  for (const block of revealTargets) {
+    if (block.getBoundingClientRect().top < innerHeight) {
+      show(block);
+      continue;
+    }
     block.classList.add('waiting');
-    block.onfocusin = ()=>block.classList.remove('waiting');
+    block.onfocusin = ()=>show(block);
     observer.observe(block);
   }
+  const sweep = () => {
+    for (const block of revealTargets) {
+      if (block.classList.contains('waiting') && block.getBoundingClientRect().top <= innerHeight + 80) {
+        show(block);
+        observer.unobserve(block);
+      }
+    }
+  };
+  window.addEventListener('scroll', sweep, {passive: true});
 }

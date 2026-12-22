@@ -2,12 +2,13 @@ export {find,reduced,pressed,imagePath,query,previewURL,syncURL,copy};
 const find = selector => document.querySelector(selector);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const pressed = (button,on) => button.setAttribute('aria-pressed',String(on));
-const imagePath = name => `./assets/images/${name}.png`;
+const imagePath = name => `./assets/images/${name}.webp`;
 const query = new URLSearchParams(location.search);
 function previewURL() {
   const url = new URL(location.href);
-  url.search = new URLSearchParams({theme:find('#rack [data-theme][aria-pressed=true]').dataset.theme,
-    range:find('.ranges [aria-pressed=true]').dataset.range});
+  const selected = find('#theme-jump')?.value ?? 'pc98';
+  const range = find('.ranges [aria-pressed=true]')?.dataset.range ?? '1D';
+  url.search = new URLSearchParams({theme:selected, range});
   return url;
 }
 function syncURL() {
