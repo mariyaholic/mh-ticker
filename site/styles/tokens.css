@@ -45,6 +45,17 @@
   --border-lo: rgba(6, 9, 12, 0.72);
   --display: "Barlow Condensed", "Bahnschrift", "Arial Narrow", sans-serif;
   --body: "Barlow", "Segoe UI", system-ui, sans-serif;
+  --elev-top: rgba(255, 255, 255, 0.11);
+  --elev-bottom: rgba(0, 0, 0, 0.42);
+  --elev-lip: rgba(4, 8, 12, 0.72);
+  --elev-drop: rgba(0, 0, 0, 0.34);
+  --well-shadow: rgba(0, 0, 0, 0.42);
+  --win-bar: rgba(24, 28, 34, 0.96);
+  --win-bar-line: rgba(255, 255, 255, 0.10);
+  --win-ink: #eef3f8;
+  --win-muted: #9eb0be;
+  --win-hover: rgba(255, 255, 255, 0.08);
+  --win-active: rgba(255, 255, 255, 0.13);
 }
 
 [data-desk="paper"] {
@@ -61,4 +72,15 @@
   --pc98: #755616;
   --border-hi: rgba(24, 24, 26, 0.19);
   --border-lo: rgba(24, 24, 26, 0.28);
+  --elev-top: rgba(255, 255, 255, 0.92);
+  --elev-bottom: rgba(20, 28, 36, 0.12);
+  --elev-lip: rgba(20, 28, 36, 0.20);
+  --elev-drop: rgba(16, 22, 27, 0.12);
+  --well-shadow: rgba(16, 22, 27, 0.10);
+  --win-bar: rgba(238, 243, 249, 0.96);
+  --win-bar-line: rgba(0, 0, 0, 0.10);
+  --win-ink: #182028;
+  --win-muted: #52606d;
+  --win-hover: rgba(0, 0, 0, 0.06);
+  --win-active: rgba(0, 0, 0, 0.10);
 }

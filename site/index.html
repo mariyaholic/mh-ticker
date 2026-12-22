@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="MH-Ticker shows live prices beside your Windows clock. Compare Classic, Ultra and 26 themes.">
+  <meta name="description" content="MH-Ticker shows live market prices on your Windows taskbar. Compare Classic, Ultra and 26 themes.">
   <title>MH-Ticker | Taskbar prices for Windows</title>
   <link rel="icon" href="./assets/images/icon_256.png">
   <link rel="preload" href="./assets/fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -34,29 +34,66 @@
     <div class="worktop">
       <div class="headline">
         <h1 id="title">MH-Ticker</h1>
-        <p>Live prices beside your Windows clock.</p>
+        <p>Live market prices on your Windows taskbar.</p>
         <div class="actions">
           <button id="open" class="key js" aria-controls="panel" aria-expanded="false">Open price strip</button>
           <noscript><a class="key" href="./assets/images/midnight.webp">Open price strip</a></noscript>
           <a class="src-link" href="https://github.com/mariyaholic/mh-ticker">Source on GitHub ↗</a>
         </div>
-        <small class="hint">Click the taskbar strip or button to expand the 6-card panel.</small>
+        <small class="hint">Click the taskbar strip to open the 6-card panel.</small>
       </div>
       <div class="monitor">
         <div id="desktop">
           <div id="wallpaper" aria-hidden="true">
             <img class="lake" src="./assets/images/mh-ticker-lake.webp" width="960" height="540" alt="">
           </div>
-          <div class="taskbar">
-            <svg width="70" height="24" viewBox="0 0 70 24" aria-hidden="true"><path fill="#5fbaff" d="M0 2h9v9H0zm11 0h9v9h-9zM0 13h9v9H0zm11 0h9v9h-9z"/><g fill="none" stroke="#dae3ee" stroke-width="2"><circle cx="48" cy="10" r="7"/><path d="m53 15 7 7"/></g></svg>
-            <button id="strip" class="js" aria-label="Open ticker demonstration" aria-controls="panel" aria-expanded="false"><img src="./assets/images/strip_next_to_tray.webp" width="142" height="57" alt="XAU 4,153.08 and XAG 56.694"></button>
-            <noscript><a href="./assets/images/midnight.webp"><img src="./assets/images/strip_next_to_tray.webp" width="142" height="57" alt="Open the XAU and XAG price panel"></a></noscript>
-            <svg width="50" height="20" viewBox="0 0 50 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m1 13 6-6 6 6M26 7q10-9 20 0M29 10q7-6 14 0M32 13q4-4 8 0M35 16h2"/></svg>
-            <span id="tray" role="img" aria-label="Fresh quote"></span><time id="clock">17:18</time>
+          <div class="taskbar" aria-label="Windows 11 taskbar preview">
+            <button id="strip" class="js" aria-label="Open ticker demonstration" aria-controls="panel" aria-expanded="false">
+              <span id="strip-dot" aria-hidden="true"></span>
+              <span class="strip-rows">
+                <span class="strip-row"><b>XAU</b><span class="strip-px">4,155.24</span><span class="strip-up">+0.62%</span></span>
+                <span class="strip-row"><b>XAG</b><span class="strip-px">56.590</span><span class="strip-dn">-0.31%</span></span>
+              </span>
+            </button>
+            <noscript><a class="strip-fallback" href="./assets/images/midnight.webp">XAU 4,155.24 · XAG 56.590</a></noscript>
+            <div class="win-center" aria-hidden="true">
+              <button class="win-icon js" type="button" tabindex="-1" title="Start">
+                <svg width="18" height="18" viewBox="0 0 18 18"><rect x="1" y="1" width="7.2" height="7.2" rx="1.1" fill="#4cc2ff"/><rect x="9.8" y="1" width="7.2" height="7.2" rx="1.1" fill="#2aa3f5"/><rect x="1" y="9.8" width="7.2" height="7.2" rx="1.1" fill="#1888df"/><rect x="9.8" y="9.8" width="7.2" height="7.2" rx="1.1" fill="#0070c9"/></svg>
+              </button>
+              <button class="win-icon win-search js" type="button" tabindex="-1" title="Search">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg>
+                <span>Search</span>
+              </button>
+              <button class="win-icon win-active js" type="button" tabindex="-1" title="File Explorer">
+                <svg width="18" height="18" viewBox="0 0 20 20"><path d="M2 6.2A1.2 1.2 0 0 1 3.2 5h4.3l1.7 1.8h7.6A1.2 1.2 0 0 1 18 8v7.8a1.2 1.2 0 0 1-1.2 1.2H3.2A1.2 1.2 0 0 1 2 15.8V6.2z" fill="#e8b84a"/><path d="M2 8.2h16v7.6a1.2 1.2 0 0 1-1.2 1.2H3.2A1.2 1.2 0 0 1 2 15.8V8.2z" fill="#f7d36c"/><rect x="6" y="12.6" width="8" height="2" rx="1" fill="#3a8ee6"/></svg>
+              </button>
+              <button class="win-icon js" type="button" tabindex="-1" title="Terminal">
+                <svg width="17" height="17" viewBox="0 0 20 20"><rect x="2" y="3.5" width="16" height="13" rx="2" fill="#2c333b" stroke="#6f7e8d" stroke-width="1"/><path d="m5.8 8 3 2.5-3 2.5M10.4 13h4" fill="none" stroke="#dbe6f2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+            <div class="win-tray">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m2.5 7.5 3.5-3.5 3.5 3.5"/></svg>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1.8 6.2a9 9 0 0 1 12.4 0M4.2 9a5.6 5.6 0 0 1 7.6 0M6.8 11.7a2.1 2.1 0 0 1 2.4 0"/><circle cx="8" cy="13.2" r=".7" fill="currentColor" stroke="none"/></svg>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 6h2.7l3.2-2.6v9.2L5.2 10H2.5z" fill="currentColor" stroke="none"/><path d="M10.8 5.6a3.4 3.4 0 0 1 0 4.8M12.7 3.8a6 6 0 0 1 0 8.4"/></svg>
+              <span id="tray" role="img" aria-label="Fresh quote"></span>
+              <div class="win-clock"><time id="clock">21:05</time><span id="win-date">22/12/2026</span></div>
+            </div>
           </div>
           <div id="panel" hidden>
-            <img id="panel-image" width="760" height="394" decoding="async" src="./assets/images/midnight.webp" alt="Midnight panel with six quote cards">
-            <div class="panel-actions"><button id="widen" aria-expanded="false">Open candle chart</button><button id="dock">Dock</button></div>
+            <div class="panel-head">
+              <strong><span class="panel-dot" aria-hidden="true"></span>MH Ticker Ultra</strong>
+              <div class="panel-actions">
+                <button id="widen" aria-expanded="false">Open chart</button>
+                <button id="dock">Dock</button>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div id="flyout-grid" class="flyout-grid" role="group" aria-label="Live taskbar quotes"></div>
+              <div id="flyout-chart" class="flyout-chart" hidden>
+                <div class="flyout-chart-head"><strong id="flyout-symbol">S&amp;P</strong><span id="flyout-meta">1D</span></div>
+                <svg id="flyout-svg" class="candle-svg" viewBox="0 0 340 186" aria-label="Mini candle chart"></svg>
+              </div>
+            </div>
           </div>
         </div>
         <div class="chin" aria-hidden="true"></div>
@@ -71,29 +108,43 @@
         <button data-build="Classic" aria-pressed="false">Classic <small>MH_Ticker.exe</small></button>
         <button data-build="Ultra" aria-pressed="true">Ultra <small>MH_Ticker_Ultra.exe</small></button>
       </div>
-      <p id="behavior">Classic opens quotes in your browser. Ultra adds an inline candle chart.</p>
+      <p id="behavior">Click any card to switch the inline candle chart.</p>
     </div>
-    <div class="deck js" data-reveal>
-      <button data-symbol="XAU" aria-pressed="false"><b>XAU</b> <span>4,155.24</span> <small>+0.62%</small>
-        <svg viewBox="0 0 200 36" aria-hidden="true"><polyline points="0,8 14,10 25,9 28,12 47,9 64,14 76,12 92,14 112,13 129,16 149,17 165,20 183,19 200,23"/></svg></button>
-      <button data-symbol="S&amp;P" aria-pressed="true"><b>S&amp;P</b> <span>6,712.30</span> <small>+0.18%</small>
-        <svg viewBox="0 0 200 36" aria-hidden="true"><polyline points="0,32 18,27 34,26 45,21 63,23 73,18 82,19 98,13 110,16 130,9 143,12 156,10 169,4 181,7 200,4"/></svg></button>
-      <button data-symbol="BTC" aria-pressed="false"><b>BTC</b> <span>112,480</span> <small>+1.94%</small>
-        <svg viewBox="0 0 200 36" aria-hidden="true"><polyline points="0,13 16,9 29,12 49,11 60,9 72,12 91,10 105,11 120,8 139,10 156,9 175,11 189,8 200,9"/></svg></button>
-    </div>
-    <div class="split feedback js">
-      <span role="status" id="notice">S&amp;P selected. Demo prices are recorded.</span>
-      <button id="cnbc">Open on CNBC (demo)</button>
-    </div>
-    <noscript><p>Classic opens a card directly on CNBC. Ultra locks it and shows a candle chart. Open a recorded S&amp;P chart below.</p></noscript>
-    <div class="bezel" id="chart" data-reveal>
-      <a data-gallery="ranges" href="./assets/images/wide-range-1d.webp"><img id="candles" src="./assets/images/wide-range-1d.webp" width="1488" height="394" alt="Ultra with S&amp;P locked beside the 1D candle chart" loading="lazy" decoding="async"></a>
-      <div class="console"><span>S&amp;P capture · <span id="range-name">1D</span></span>
-        <div class="ranges" role="group" aria-label="Candle range">
-          <a data-range="1D" href="./assets/images/wide-range-1d.webp">1D</a><a data-range="5D" href="./assets/images/wide-range-5d.webp">5D</a><a data-range="1M" href="./assets/images/wide-range-1m.webp">1M</a><a data-range="6M" href="./assets/images/wide-range-6m.webp">6M</a><a data-range="1Y" href="./assets/images/wide-range-1y.webp">1Y</a><a data-range="5Y" href="./assets/images/wide-range-5y.webp">5Y</a>
+    <div id="cards-app" class="cards-window js" data-reveal>
+      <div class="cards-top">
+        <strong id="cards-titlebar"><span class="panel-dot" aria-hidden="true"></span>MH Ticker Ultra</strong>
+        <a id="cnbc" href="https://www.cnbc.com/quotes/.SPX" target="_blank" rel="noreferrer">Open on CNBC ↗</a>
+      </div>
+      <div id="cards-workspace" class="cards-workspace">
+        <div id="cards-grid" class="cards-grid" role="group" aria-label="Market instruments"></div>
+        <div id="chart" class="chart-pane">
+          <div class="chart-head">
+            <div class="chart-id">
+              <strong id="chart-symbol">S&amp;P</strong>
+              <span id="chart-price">6,712.30</span>
+              <span id="chart-change" class="pos">+0.18%</span>
+            </div>
+            <div class="ranges" role="group" aria-label="Candle range">
+              <button type="button" data-range="1D" aria-pressed="true">1D</button>
+              <button type="button" data-range="5D" aria-pressed="false">5D</button>
+              <button type="button" data-range="1M" aria-pressed="false">1M</button>
+              <button type="button" data-range="6M" aria-pressed="false">6M</button>
+              <button type="button" data-range="1Y" aria-pressed="false">1Y</button>
+              <button type="button" data-range="5Y" aria-pressed="false">5Y</button>
+            </div>
+          </div>
+          <div id="chart-ohlc" class="chart-ohlc">S&amp;P 500 · <span id="range-name">1D</span> · Move across candles to inspect OHLC</div>
+          <div class="chart-stage">
+            <svg id="candles-svg" class="candle-svg" viewBox="0 0 620 304" role="img" aria-label="Interactive candlestick chart"></svg>
+          </div>
         </div>
       </div>
+      <div class="cards-foot">
+        <span id="notice" role="status">S&amp;P selected · Click any card to inspect its chart.</span>
+        <span>CNBC quote links</span>
+      </div>
     </div>
+    <noscript><p>Classic opens a card directly on CNBC. Ultra locks it and opens an inline candlestick chart across 1D, 5D, 1M, 6M, 1Y, and 5Y ranges.</p></noscript>
   </section>
 
   <section id="closed" aria-labelledby="closed-title">
@@ -115,7 +166,6 @@
         <noscript>XAU 3,880.04 USD · Market closed (2h 58m 37s ago) · Last close kept, alerts silenced</noscript>
       </div>
     </div>
-    <p class="source">Saturday fixture from <a href="https://github.com/mariyaholic/mh-ticker/blob/v2.0.0/src/source.rs">src/source.rs</a> (<time datetime="2026-11-14T17:18:36Z">2026-11-14T17:18:36Z</time>). Matching weekend PNG pending.</p>
   </section>
   <section id="themes" aria-labelledby="themes-title">
     <div class="line"><h2 id="themes-title">Themes</h2><span>03 / 04</span></div>
