@@ -3,51 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="MH Ticker for Windows puts prices beside the system tray. Try the strip, inspect recorded quotes and compare Classic with Ultra.">
-  <title>Page unavailable | MH Ticker</title>
+  <title>Page unavailable | MH-Ticker</title>
   <script>
-    // Pages serves this file at the missing URL, including nested directories.
-    const folders = location.pathname.split('/').slice(0, -1);
-    const project = folders.indexOf('mh-ticker');
-    if (project >= 0 && project < folders.length - 1) {
+    const folders = location.pathname.split('/').slice(0,-1);
+    const root = folders.indexOf('mh-ticker');
+    if (root >= 0 && root < folders.length - 1) {
       const base = document.createElement('base');
-      base.href = '../'.repeat(folders.length - project - 1);
+      base.href = '../'.repeat(folders.length - root - 1);
       document.head.append(base);
     }
   </script>
-  <template id="resources">
-    <link rel="preload" href="./assets/fonts/barlow-500.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="./assets/fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="icon" href="./assets/images/icon_256.png">
-    <link rel="stylesheet" href="./styles/tokens.css">
-    <link rel="stylesheet" href="./styles/site.css">
-  </template>
-  <script>
-    document.head.append(document.querySelector('#resources').content);
-  </script>
-  <script type="module">import './scripts/common.mjs';</script>
+  <link rel="icon" href="./assets/images/icon_256.png">
+  <link rel="stylesheet" href="./styles/tokens.css">
+  <link rel="stylesheet" href="./styles/site.css">
 </head>
 <body>
-  <header>
-    <nav aria-label="Main">
-      <a href="./" ><svg class="signal" width="28" height="22" viewBox="0 0 28 22" aria-hidden="true"><path d="M1 19 10 10 16 14 26 2M19 2H26V9"/></svg>Instrument</a>
-      <a href="./themes/" >Themes &amp; Ranges</a>
-      <a href="https://mariyaholic.github.io/docs/mh-ticker/">Manual <span aria-hidden="true">↗</span></a>
-      <a href="./#download">Download</a>
-      <button id="desk" type="button" aria-pressed="false" aria-label="Paper desk"><span class="dial" aria-hidden="true"></span>Desk: <span id="finish">Dark</span></button>
-    </nav>
-  </header>
-  <main>
-    <section class="section">
-      <h1>Page unavailable</h1>
-      <p>Choose a page from the navigation or open <a href="https://github.com/mariyaholic/mh-ticker/releases">GitHub Releases</a>.</p>
-    </section>
+  <main class="missing">
+    <a class="brand" href="./"><img src="./assets/images/icon_256.png" width="36" height="36" alt="">MH-Ticker</a>
+    <h1>Page unavailable</h1>
+    <p>This address doesn't match a page in MH-Ticker.</p>
+    <a href="./#desk">Desk</a> / <a href="./#themes">26 Themes</a> / <a href="./#download">Download</a> / <a href="https://mariyaholic.github.io/docs/mh-ticker/">Manual</a>
   </main>
-  <footer>
-    <a href="./">MH Ticker</a>
-    <a href="https://github.com/mariyaholic/mh-ticker">Source</a>
-    <a href="https://github.com/mariyaholic/mh-ticker/releases">GitHub Releases</a>
-    <span>MIT</span>
-  </footer>
 </body>
 </html>

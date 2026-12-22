@@ -1,40 +1,37 @@
-export const find = selector => document.querySelector(selector);
-
-const desk = find('#desk');
-function setDesk(paper) {
-  document.documentElement.dataset.desk = paper ? 'paper' : 'dark';
-  find('#finish').textContent = paper ? 'Paper' : 'Dark';
-  desk.setAttribute('aria-pressed', String(paper));
+export {find,reduced,pressed,imagePath,query,previewURL,syncURL,copy};
+const find = selector => document.querySelector(selector);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const pressed = (button,on) => button.setAttribute('aria-pressed',String(on));
+const imagePath = name => `./assets/images/${name}.png`;
+const query = new URLSearchParams(location.search);
+function previewURL() {
+  const url = new URL(location.href);
+  url.search = new URLSearchParams({theme:find('#rack [aria-pressed=true]').dataset.theme,
+    range:find('.ranges [aria-pressed=true]').dataset.range});
+  return url;
 }
-
-try {
-  setDesk(localStorage.getItem('mh-ticker-desk') === 'paper');
-} catch {
-  setDesk(false);
+function syncURL() {
+  if (location.protocol !== 'file:') history.replaceState(null,'',previewURL());
 }
-desk.addEventListener('click', () => {
-  setDesk(document.documentElement.dataset.desk !== 'paper');
-  try {
-    localStorage.setItem('mh-ticker-desk', document.documentElement.dataset.desk);
-  } catch {
-    // The switch still works when the browser blocks storage.
-  }
-});
-
-export function selectRadio(name, requested, fallback) {
-  const options = [...document.getElementsByName(name)];
-  const match = options.find(input => input.value === requested)
-    ?? options.find(input => input.value === fallback);
-  match.checked = true;
-  return match;
+function copy(button,content,status) {
+  find(button).onclick = async () => {
+    const value = content();
+    try {
+      await navigator.clipboard.writeText(value);
+      find(status).textContent = 'Copied.';
+    } catch {
+      find(status).textContent = value;
+      getSelection().selectAllChildren(find(status));
+    }
+  };
 }
-
-export function setRange(range, load = true) {
-  const image = find('#candles');
-  const link = image.closest('a');
-  const src = link.getAttribute('href').replace(/wide-range-.*$/, 'wide-range-' + range.toLowerCase() + '.png');
-  if (load) image.src = src;
-  image.alt = 'S&P card locked beside the ' + range + ' candle chart';
-  link.href = src;
-  find('#range-name').textContent = range;
+function setFinish(paper) {
+  document.documentElement.dataset.desk = paper?'paper':'dark';
+  pressed(find('#finish'),paper);
+  find('#finish span').textContent = paper?'Paper':'Dark';
 }
+try { setFinish(localStorage.getItem('mh-ticker-desk')==='paper'); } catch {}
+find('#finish').onclick = () => {
+  setFinish(document.documentElement.dataset.desk!=='paper');
+  try { localStorage.setItem('mh-ticker-desk',document.documentElement.dataset.desk); } catch {}
+};

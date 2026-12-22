@@ -1,200 +1,167 @@
-import { find, setRange } from './common.mjs';
+import './desk.mjs';
+import './themes.mjs';
+import {palettes} from './palettes.mjs';
+import {find,pressed,query,reduced,imagePath,syncURL,previewURL,copy} from './common.mjs';
 
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const desktop = find('#desktop');
+const clock = find('#clock');
+const tick = () => clock.textContent = new Date().toTimeString().slice(0,5);
+tick();
+setInterval(tick,1000);
+
 const panel = find('#panel');
 const strip = find('#strip');
 const widen = find('#widen');
-const outline = find('#outline');
+const opener = find('#open');
+let origin = strip;
 let flight;
-
-// Two half-duration cubic segments reproduce ease_in_out in src/ui.rs.
-function glide(from, to, duration, expanding) {
-  const base = outline.parentElement.getBoundingClientRect();
-  const frame = t => {
-    const at = key => from[key] + (to[key] - from[key]) * t;
-    return {
-      left: at('left') - base.left + 'px', top: at('top') - base.top + 'px',
-      width: at('width') + 'px', height: at('height') + 'px'
-    };
-  };
-  const out = 'cubic-bezier(0.333333, 1, 0.666667, 1)';
-  const frames = expanding ? [{ ...frame(0), easing: out }, frame(1)] : [
-    { ...frame(0), easing: 'cubic-bezier(0.333333, 0, 0.666667, 0)' },
-    { ...frame(0.5), easing: out }, frame(1)
-  ];
+function display(open,wide=false) {
+  flight?.finish();
+  const wasOpen = !panel.hidden;
+  const from = (wasOpen?panel:strip).getBoundingClientRect();
+  const img = find('#panel-image');
+  if (open) {
+    img.src = imagePath(wide?'wide-range-1d':'midnight');
+    img.width = wide?1488:760;
+    img.alt = wide?'S&P locked beside a 1D candle chart':'Midnight panel with six quote cards';
+    panel.classList.toggle('wide',wide);
+    panel.hidden = false;
+  }
+  for (const button of [opener,strip]) button.setAttribute('aria-expanded',String(open));
+  opener.textContent = open?'Dock the price strip':'Open the price strip';
+  strip.setAttribute('aria-label',open?'Dock ticker demonstration':'Open ticker demonstration');
+  widen.setAttribute('aria-expanded',String(wide));
+  widen.textContent = wide?'Close candle chart':'Open candle chart';
+  const to = (open?panel:strip).getBoundingClientRect();
+  const bounds = open?to:from;
+  const frame = r => ({ transform:`translate(${r.left-bounds.left}px,${r.top-bounds.top}px) scale(${r.width/bounds.width},${r.height/bounds.height})` });
   const settle = () => {
-    outline.hidden = true;
-    panel.style.visibility = '';
+    panel.hidden = !open;
+    (open?widen:origin).focus({preventScroll:true});
     flight = null;
   };
   if (reduced.matches) return settle();
-  panel.style.visibility = 'hidden';
-  outline.hidden = false;
-  flight = outline.animate(frames, duration);
-  flight.onfinish = settle;
+  const out = 'cubic-bezier(0.333333, 1, 0.666667, 1)';
+  const middle = Object.fromEntries(['left','top','width','height'].map(k=>[k,(from[k]+to[k])/2]));
+  const frames = !wasOpen ? [{...frame(from),easing:out},frame(to)] : [
+    {...frame(from),easing:'cubic-bezier(0.333333, 0, 0.666667, 0)'},
+    {...frame(middle),easing:out},frame(to)
+  ];
+  const animation = flight = panel.animate(frames,!open?190:wasOpen?210:230);
+  animation.onfinish = () => { if (animation===flight) settle(); };
 }
-
-function display(open, wide = false) {
-  if (flight) {
-    flight.cancel();
-    flight = null;
-  }
-  const wasOpen = !panel.hidden;
-  const from = (wasOpen ? panel : strip).getBoundingClientRect();
-  const image = find('#panel-image');
-  image.src = wide ? './assets/images/wide-range-1d.png' : './assets/images/midnight.png';
-  image.width = wide ? 1488 : 760;
-  image.alt = wide ? 'S&P locked beside a 1D candle chart' : 'Midnight panel with six quote cards';
-  panel.classList.toggle('wide', wide);
-  panel.hidden = !open;
-  desktop.classList.toggle('open', open);
-  strip.setAttribute('aria-expanded', String(open));
-  strip.setAttribute('aria-label', open ? 'Dock ticker demonstration' : 'Open ticker demonstration');
-  widen.setAttribute('aria-expanded', String(wide));
-  widen.textContent = wide ? 'Close candle chart' : 'Open candle chart';
-  const to = (open ? panel : strip).getBoundingClientRect();
-  glide(from, to, !open ? 190 : wasOpen ? 210 : 230, !wasOpen);
-  const focus = () => (open ? widen : strip).focus({ preventScroll: true });
-  if (flight) flight.addEventListener('finish', focus);
-  else focus();
-}
-
-strip.addEventListener('click', () => display(panel.hidden));
-widen.addEventListener('click', () => display(true, !panel.classList.contains('wide')));
-find('#dock').addEventListener('click', () => display(false));
-desktop.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !panel.hidden) display(false);
+for (const button of [opener,strip]) button.onclick = () => {
+  if (panel.hidden) origin = button;
+  display(panel.hidden);
+};
+find('#dock').onclick = () => display(false);
+widen.onclick = () => display(true,!panel.classList.contains('wide'));
+document.addEventListener('keydown',e=>{
+  if (e.key==='Escape' && !panel.hidden && !find('dialog').open) display(false);
 });
+reduced.addEventListener('change',()=>flight?.finish());
 
-const card = find('#card');
-const notice = find('#cnbc-notice');
-const ultra = () => find('[name=build]:checked').value === 'Ultra';
-function lock(active) {
-  find('#locked').hidden = find('#cnbc').hidden = !active;
-  find('#lock').textContent = active ? 'Locked' : 'Unlocked';
-  if (ultra()) card.setAttribute('aria-pressed', String(active));
-  else card.removeAttribute('aria-pressed');
-}
-
-function changeBuild() {
-  lock(false);
-  find('#behavior').textContent = ultra()
-    ? 'Click the S&P card to lock it and open the candle chart. Click again to unlock it.'
-    : 'Click the S&P card. Classic opens the symbol on CNBC. The card stays unlocked and Classic has no candle pane.';
-  notice.textContent = 'Demonstration only. All quotes and charts stay on this page.';
-}
-find('#cards fieldset').addEventListener('change', changeBuild);
-changeBuild();
-card.addEventListener('click', () => {
-  if (!ultra()) {
-    notice.textContent = 'Classic would open S&P on CNBC. This demonstration keeps you here.';
-    return;
+const notice = find('#notice');
+let ultra = true;
+let locked = 'S&P';
+function lock(symbol) {
+  locked = symbol;
+  for (const b of document.querySelectorAll('[data-symbol]')) {
+    if (ultra) pressed(b,symbol===b.dataset.symbol);
+    else b.removeAttribute('aria-pressed');
   }
-  const active = find('#locked').hidden;
-  lock(active);
-  notice.textContent = active ? 'S&P locked. Choose a candle range below.'
-    : 'S&P unlocked. The candle pane is closed.';
-});
-find('#cnbc').addEventListener('click', event => {
+  find('#chart').hidden = find('#cnbc').hidden = !locked;
+  notice.textContent = locked ? `${locked} locked. All six chart captures show S&P.` :
+    ultra?'No card locked. Choose a quote to open the chart.':'Classic opens a quote directly on CNBC. This demo stays on this page.';
+}
+for (const b of document.querySelectorAll('[data-build]')) b.onclick = () => {
+  const next = b.dataset.build==='Ultra';
+  if (next===ultra) return;
+  ultra = next;
+  for (const opt of document.querySelectorAll('[data-build]')) pressed(opt,b===opt);
+  find('#behavior').textContent = ultra?'Choose a card to lock its quote. Select it again to close the chart.':'Choose a card to preview its CNBC link. Classic has no candle chart.';
+  lock(null);
+};
+for (const b of document.querySelectorAll('[data-symbol]')) b.onclick = () => {
+  const symbol = b.dataset.symbol;
+  if (!ultra) notice.textContent = `Classic would open ${symbol} on CNBC. This demo stays here.`;
+  else lock(locked===symbol?null:symbol);
+};
+find('#cnbc').onclick = () => notice.textContent = `Ultra would open ${locked} on CNBC. This demo keeps ${locked} locked here.`;
+
+const rangeButtons = [...document.querySelectorAll('[data-range]')];
+function setRange(button) {
+  rangeButtons.forEach(opt=>pressed(opt,button===opt));
+  const range = button.dataset.range;
+  const img = find('#candles');
+  img.src = img.parentElement.href = button.href;
+  img.alt = `Ultra with S&P locked beside the ${range} candle chart`;
+  find('#range-name').textContent = range;
+}
+for (const b of rangeButtons) {
+  b.setAttribute('role','button');
+  b.onclick = e=>{e.preventDefault();setRange(b);syncURL();};
+  b.onkeydown = e=>{if (e.key===' ') {e.preventDefault();b.click();}};
+}
+setRange(rangeButtons.find(b=>b.dataset.range===query.get('range'))??rangeButtons[0]);
+if (query.has('theme') || query.has('range')) syncURL();
+
+for (const button of document.querySelectorAll('[data-state]')) button.onclick = () => {
+  const stale = button.dataset.state==='stale';
+  for (const option of document.querySelectorAll('[data-state]')) pressed(option,option===button);
+  document.body.classList.toggle('stale',stale);
+  find('#tray').setAttribute('aria-label',stale?'Stale quote':'Fresh quote');
+  find('#value').textContent = stale?'XAU 3,880.04 USD':'BTC 65,161 USD';
+  find('#age').textContent = stale?'2h 58m 37s old · Closed':'8 s old · Live';
+  find('#alarm').textContent = stale?'Alert suppressed':'Alert ready';
+};
+copy('#copy',()=>find('.terminal code').textContent,'#copy-result');
+copy('#share',()=>{const url=previewURL();url.hash='themes';return url.href;},'#share-status');
+
+const dialog = find('dialog');
+let captures, index;
+function showCapture(delta=0) {
+  index = (index+delta+captures.length)%captures.length;
+  const [id,caption] = captures[index];
+  find('#full').src = imagePath(id);
+  find('#full').alt = find('#caption').textContent = caption;
+  find('.viewport').scrollTo(0,0);
+}
+for (const link of document.querySelectorAll('[data-gallery]')) link.onclick = event=>{
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
-  notice.textContent = 'Ultra would open S&P on CNBC. This demo leaves the card locked here.';
-  notice.focus();
-});
-find('.ranges').addEventListener('change', event => setRange(event.target.value));
-find('#closed fieldset').addEventListener('change', event => {
-  find('#fresh').hidden = event.target.value !== 'fresh';
-  find('#stale').hidden = event.target.value !== 'stale';
-});
+  captures = {
+    themes:palettes.map(t=>[t.id,`${t.id} · ${t.tier}`]),
+    ranges:rangeButtons.map(b=>['wide-range-'+b.dataset.range.toLowerCase(),'S&P · '+b.dataset.range]),
+    access:[...document.querySelectorAll('.samples a')].map(a=>[a.getAttribute('href').split('/').pop().slice(0,-4),a.querySelector('img').alt])
+  }[link.dataset.gallery];
+  index = captures.findIndex(([id])=>link.href.endsWith('/'+id+'.png'));
+  pressed(find('#zoom'),false);
+  showCapture();
+  dialog.showModal();
+};
+find('#previous').onclick = ()=>showCapture(-1);
+find('#next').onclick = ()=>showCapture(1);
+find('#close').onclick = ()=>dialog.close();
+find('#zoom').onclick = e=>pressed(e.target,e.target.getAttribute('aria-pressed')!=='true');
+dialog.onkeydown = e=>{
+  if (['ArrowLeft','ArrowRight'].includes(e.key)) {
+    e.preventDefault();
+    showCapture(e.key==='ArrowLeft'?-1:1);
+  }
+};
 
-const canvas = find('canvas');
-const ctx = canvas.getContext('2d');
-const pause = find('#pause');
-const stops = [[16,20,44], [30,24,62], [44,26,58]];
-// Rust's loop_ring uses 32 brushes per segment plus a closing brush.
-const ring = stops.flatMap((start, i) =>
-  Array.from({ length: 32 }, (_, j) => {
-    const end = stops[(i + 1) % 3];
-    const rgb = start.map((v, k) => Math.round(v + (end[k] - v) * j / 32));
-    return 'rgb(' + rgb.join(',') + ')';
-  })
-);
-ring.push(ring[0]);
-let elapsed = 0;
-let previous = 0;
-let timer;
-let visible = false;
-let paused = false;
-function paint() {
-  const offset = Math.floor((elapsed % 12000) / 12000 * ring.length);
-  for (let i = 0; i < 96; i++) {
-    const top = Math.floor(i * canvas.height / 96);
-    ctx.fillStyle = ring[(i + offset) % ring.length];
-    ctx.fillRect(0, top, canvas.width, Math.floor((i + 1) * canvas.height / 96) - top);
+document.documentElement.classList.add('ready');
+if (!reduced.matches) {
+  const observer = new IntersectionObserver(entries=>{
+    for (const entry of entries) if (entry.isIntersecting) {
+      entry.target.classList.remove('waiting');
+      observer.unobserve(entry.target);
+    }
+  },{rootMargin:'40px'});
+  for (const block of document.querySelectorAll('[data-reveal],.line,.shelf')) {
+    if (block.getBoundingClientRect().top<innerHeight) continue;
+    block.classList.add('waiting');
+    block.onfocusin = ()=>block.classList.remove('waiting');
+    observer.observe(block);
   }
 }
-function motion() {
-  clearInterval(timer);
-  pause.hidden = reduced.matches;
-  find('#still').hidden = !reduced.matches;
-  if (reduced.matches) elapsed = 0;
-  paint();
-  if (reduced.matches || paused || !visible || document.hidden || find('#motion').hidden) return;
-  previous = performance.now();
-  timer = setInterval(() => {
-    const now = performance.now();
-    elapsed += now - previous;
-    previous = now;
-    paint();
-  }, 100);
-}
-pause.addEventListener('click', () => {
-  paused = !paused;
-  pause.textContent = paused ? 'Resume motion' : 'Pause motion';
-  motion();
-});
-new IntersectionObserver(([entry]) => {
-  visible = entry.isIntersecting;
-  motion();
-}).observe(canvas);
-document.addEventListener('visibilitychange', motion);
-reduced.addEventListener('change', () => {
-  flight?.finish();
-  motion();
-});
-
-const samples = [
-  ['midnight', '9 Basic', 'A single background colour fills the panel. Midnight is the Classic theme.'],
-  ['aurora', '6 Gradients', 'Aurora blends violet into rose across the panel.'],
-  ['drift', '5 Animated', 'Drift cycles through blue, indigo and violet in 12 s. Vaporwave takes 6 s. The swatch shows Drift at 10 frames per second.'],
-  ['pc98', '6 Retro', 'PC-98 pairs gold accents with MS Gothic. The background uses 16 bands and a scanline every third row.']
-];
-function selectTier() {
-  const index = Number(find('[name=tier]:checked').value);
-  const [name, group, note] = samples[index];
-  find('.mechanical').style.setProperty('--index', index);
-  find('#tier-title').textContent = name + ' · ' + group + ' themes';
-  find('#tier-note').textContent = note;
-  find('#preview').src = './assets/images/' + name + '.png';
-  find('#preview').alt = name + ' quote panel';
-  find('.bezel').classList.toggle('pixel', name === 'pc98');
-  find('#detail').hidden = name !== 'pc98';
-  find('#motion').hidden = name !== 'drift';
-  find('#browse').href = './themes/?theme=' + name + '&range=1D';
-  motion();
-}
-find('.mechanical').addEventListener('change', selectTier);
-selectTier();
-
-find('#copy').addEventListener('click', async () => {
-  const command = find('.command code');
-  const status = find('#copy-result');
-  try {
-    await navigator.clipboard.writeText(command.textContent);
-    status.textContent = 'Probe command copied.';
-  } catch {
-    const selection = getSelection();
-    selection.selectAllChildren(command);
-    status.textContent = 'Command selected. Press Ctrl+C to copy.';
-  }
-});

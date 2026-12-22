@@ -1,217 +1,223 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-desk="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="MH Ticker for Windows puts prices beside the system tray. Try the strip, inspect recorded quotes and compare Classic with Ultra.">
-  <title>MH Ticker for Windows</title>
-  <link rel="preload" href="./assets/fonts/barlow-500.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="./assets/fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="./assets/fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="description" content="MH-Ticker puts a price strip beside the Windows tray. Try the cards, compare 26 Ultra themes and download Classic or Ultra.">
+  <title>MH-Ticker | Windows taskbar prices</title>
   <link rel="icon" href="./assets/images/icon_256.png">
+  <link rel="preload" href="./assets/fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/barlow-500.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./styles/tokens.css">
   <link rel="stylesheet" href="./styles/site.css">
   <script type="module" src="./scripts/instrument.mjs"></script>
 </head>
 <body>
-  <header>
-    <nav aria-label="Main">
-      <a href="./" aria-current="page"><svg class="signal" width="28" height="22" viewBox="0 0 28 22" aria-hidden="true"><path d="M1 19 10 10 16 14 26 2M19 2H26V9"/></svg>Instrument</a>
-      <a href="./themes/" >Themes &amp; Ranges</a>
-      <a href="https://mariyaholic.github.io/docs/mh-ticker/">Manual <span aria-hidden="true">↗</span></a>
-      <a href="#download">Download</a>
-      <button id="desk" type="button" aria-pressed="false" aria-label="Paper desk"><span class="dial" aria-hidden="true"></span>Desk: <span id="finish">Dark</span></button>
+<a class="skip" href="#desk">Skip to desk</a>
+<header>
+  <nav aria-label="Main">
+    <a class="brand" href="./"><img src="./assets/images/icon_256.png" width="34" height="34" alt="">MH-Ticker</a>
+    <div class="links">
+      <a href="#desk">Desk</a><a href="#cards">Cards &amp; Charts</a><a href="#closed">Closed Markets</a><a href="#themes">26 Themes</a><a href="#download">Download</a>
+      <a href="https://mariyaholic.github.io/docs/mh-ticker/">Manual ↗</a>
+    </div>
+    <button class="js" id="finish" aria-pressed="false">Desk: <span>Dark</span></button>
+  </nav>
+</header>
+<main>
+  <section id="desk" aria-labelledby="title">
+    <div id="scene" aria-hidden="true"></div>
+    <div class="worktop">
+      <div class="headline">
+        <h1 id="title">MH Ticker</h1>
+        <p>A quiet price strip for the empty space on your Windows taskbar.</p>
+        <button id="open" class="key js" aria-controls="panel" aria-expanded="false">Open the price strip</button>
+        <noscript><a class="key" href="./assets/images/midnight.png">Open the price strip</a></noscript>
+      </div>
+      <div class="monitor">
+        <div id="desktop">
+          <div id="wallpaper" aria-hidden="true"></div>
+          <div class="taskbar">
+            <svg width="70" height="24" viewBox="0 0 70 24" aria-hidden="true"><path fill="#5fbaff" d="M0 2h9v9H0zm11 0h9v9h-9zM0 13h9v9H0zm11 0h9v9h-9z"/><g fill="none" stroke="#dae3ee" stroke-width="2"><circle cx="48" cy="10" r="7"/><path d="m53 15 7 7"/></g></svg>
+            <button id="strip" class="js" aria-label="Open ticker demonstration" aria-controls="panel" aria-expanded="false"><img src="./assets/images/strip_next_to_tray.png" width="142" height="57" alt="XAU 4,153.08 and XAG 56.694"></button>
+            <noscript><a href="./assets/images/midnight.png"><img src="./assets/images/strip_next_to_tray.png" width="142" height="57" alt="Open the XAU and XAG price panel"></a></noscript>
+            <svg width="50" height="20" viewBox="0 0 50 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m1 13 6-6 6 6M26 7q10-9 20 0M29 10q7-6 14 0M32 13q4-4 8 0M35 16h2"/></svg>
+            <span id="tray" role="img" aria-label="Fresh quote"></span><time id="clock">17:18</time>
+          </div>
+          <div id="panel" hidden>
+            <img id="panel-image" width="760" height="394" loading="lazy" decoding="async" src="./assets/images/midnight.png" alt="Midnight panel with six quote cards">
+            <div><button id="widen" aria-expanded="false">Open candle chart</button><button id="dock">Dock</button></div>
+          </div>
+        </div>
+        <div class="chin" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div id="tools" aria-hidden="true"></div>
+  </section>
+
+  <section id="cards" aria-labelledby="cards-title">
+    <div class="line"><h2 id="cards-title">Cards &amp; Charts</h2><span>01 / 04</span></div>
+    <div class="split js" data-reveal>
+      <div class="switch" role="group" aria-label="Build">
+        <button data-build="Classic" aria-pressed="false">Classic <small>MH_Ticker.exe</small></button>
+        <button data-build="Ultra" aria-pressed="true">Ultra <small>MH_Ticker_Ultra.exe</small></button>
+      </div>
+      <p id="behavior">Choose a card to lock its quote. Select it again to close the chart.</p>
+    </div>
+    <div class="deck js" data-reveal>
+      <button data-symbol="XAU" aria-pressed="false"><b>XAU</b> <span>4,155.24</span> <small>+0.62%</small>
+        <svg viewBox="0 0 200 36" aria-hidden="true"><polyline points="0,8 14,10 25,9 28,12 47,9 64,14 76,12 92,14 112,13 129,16 149,17 165,20 183,19 200,23"/></svg></button>
+      <button data-symbol="S&amp;P" aria-pressed="true"><b>S&amp;P</b> <span>6,712.30</span> <small>+0.18%</small>
+        <svg viewBox="0 0 200 36" aria-hidden="true"><polyline points="0,32 18,27 34,26 45,21 63,23 73,18 82,19 98,13 110,16 130,9 143,12 156,10 169,4 181,7 200,4"/></svg></button>
+      <button data-symbol="BTC" aria-pressed="false"><b>BTC</b> <span>112,480</span> <small>+1.94%</small>
+        <svg viewBox="0 0 200 36" aria-hidden="true"><polyline points="0,13 16,9 29,12 49,11 60,9 72,12 91,10 105,11 120,8 139,10 156,9 175,11 189,8 200,9"/></svg></button>
+    </div>
+    <div class="split feedback js">
+      <span role="status" id="notice">S&amp;P locked. All prices in this demo are recorded.</span>
+      <button id="cnbc">Open on CNBC (demo)</button>
+    </div>
+    <noscript><p>Classic opens a card directly on CNBC. Ultra locks it and shows a candle chart. Open a recorded S&amp;P chart below.</p></noscript>
+    <div class="bezel" id="chart" data-reveal>
+      <a data-gallery="ranges" href="./assets/images/wide-range-1d.png"><img id="candles" src="./assets/images/wide-range-1d.png" width="1488" height="394" alt="Ultra with S&amp;P locked beside the 1D candle chart" loading="lazy" decoding="async"></a>
+      <div class="console"><span>S&amp;P capture · <span id="range-name">1D</span></span>
+        <div class="ranges" role="group" aria-label="Candle range">
+          <a data-range="1D" href="./assets/images/wide-range-1d.png">1D</a><a data-range="5D" href="./assets/images/wide-range-5d.png">5D</a><a data-range="1M" href="./assets/images/wide-range-1m.png">1M</a><a data-range="6M" href="./assets/images/wide-range-6m.png">6M</a><a data-range="1Y" href="./assets/images/wide-range-1y.png">1Y</a><a data-range="5Y" href="./assets/images/wide-range-5y.png">5Y</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="closed" aria-labelledby="closed-title">
+    <div class="line"><h2 id="closed-title">Closed Markets &amp; Silent Alerts</h2><span>02 / 04</span></div>
+    <div class="bulletin">
+      <div>
+        <h3>The market is closed. This is the last available quote.</h3>
+        <p>On Saturday, gold stopped updating while bitcoin kept trading. MH-Ticker keeps the last price visible and suppresses stale alerts.</p>
+      </div>
+      <div class="relay">
+        <div class="switch js" role="group" aria-label="Saturday quote">
+          <button data-state="fresh" aria-pressed="true">Fresh quote (BTC)</button>
+          <button data-state="stale" aria-pressed="false">Market closed / stale (XAU)</button>
+        </div>
+        <div class="readout">
+          <svg viewBox="0 0 120 120" width="112" height="112" aria-hidden="true">
+            <defs>
+              <linearGradient id="brass"><stop stop-color="#884517"/><stop offset=".16" stop-color="#f3ae46"/><stop offset=".32" stop-color="#fff0ae"/><stop offset=".53" stop-color="#dda143"/><stop offset=".84" stop-color="#92501b"/><stop offset="1" stop-color="#fac66a"/></linearGradient>
+            </defs>
+            <circle cx="60" cy="60" r="56" fill="#161b20" stroke="#494847" stroke-width="3"/>
+            <g fill="url(#brass)" stroke="#6e401b" stroke-width="2">
+              <circle id="clapper" cx="60" cy="92" r="10"/>
+              <circle cx="60" cy="24" r="7"/>
+              <path d="M21 84C38 68 21 28 60 25C99 28 82 68 99 84Z"/>
+              <rect x="18" y="81" width="84" height="9" rx="4"/>
+            </g>
+            <path stroke="#ffdd89" stroke-width="2" fill="none" d="M30 74H90M35 49Q41 27 61 29"/>
+            <path id="strike" d="M23 19 98 103" stroke="#ffbd54" stroke-width="9"/>
+          </svg>
+          <div role="status" id="quote"><b id="value">BTC 65,161 USD</b><span id="age">8 s old · Live</span><strong id="alarm">Alert ready</strong></div>
+        </div>
+        <noscript>XAU 3,880.04 USD · 2h 58m 37s old · Alert suppressed</noscript>
+      </div>
+    </div>
+    <p class="source">Saturday records from <a href="https://github.com/mariyaholic/mh-ticker/blob/v2.0.0/src/source.rs">src/source.rs</a> at <time datetime="2026-11-14T17:18:36Z">2026-11-14T17:18:36Z</time>. A matching weekend PNG is pending.</p>
+  </section>
+  <section id="themes" aria-labelledby="themes-title">
+    <div class="line"><h2 id="themes-title">26 Themes</h2><span>03 / 04</span></div>
+    <div class="showroom" data-reveal>
+      <div class="bezel" id="viewer">
+        <a data-gallery="themes" href="./assets/images/pc98.png"><img id="preview" src="./assets/images/pc98.png" width="760" height="394" alt="PC-98 quote panel" loading="lazy" decoding="async"></a>
+        <div class="console">
+          <strong id="selection" role="status">PC-98</strong>
+          <button id="loupe" class="js" aria-pressed="false">Pixel loupe</button>
+          <button id="share" class="js">Copy preview link</button>
+        </div>
+      </div>
+      <div class="scope">
+        <h3>Ultra display</h3>
+        <p id="spec">Retro · MS Gothic · 8 s cycle</p>
+        <p>Choose a cartridge to change the GDI capture. Open the screen for a closer look.</p>
+        <div class="js">
+          <canvas width="384" height="112" role="img" aria-label="Drift background ring with 96 bands"></canvas>
+          <div class="split"><b id="ring-name">Drift · 12 s</b><button id="pause">Pause</button><span id="still" hidden>Motion off</span></div>
+          <p>Three color stops form a ring of 96 bands. The preview shifts the starting band 10 times a second.</p>
+        </div>
+        <output id="share-status"></output>
+      </div>
+    </div>
+    <div id="rack" class="js"></div>
+    <noscript><p>Theme captures</p><a href="./assets/images/midnight.png">midnight</a> · <a href="./assets/images/ink.png">ink</a> · <a href="./assets/images/slate.png">slate</a> · <a href="./assets/images/moss.png">moss</a> · <a href="./assets/images/oxblood.png">oxblood</a> · <a href="./assets/images/taupe.png">taupe</a> · <a href="./assets/images/paper.png">paper</a> · <a href="./assets/images/sand.png">sand</a> · <a href="./assets/images/mono.png">mono</a> · <a href="./assets/images/graphite.png">graphite</a> · <a href="./assets/images/aurora.png">aurora</a> · <a href="./assets/images/dusk.png">dusk</a> · <a href="./assets/images/ocean.png">ocean</a> · <a href="./assets/images/ember.png">ember</a> · <a href="./assets/images/glass.png">glass</a> · <a href="./assets/images/drift.png">drift</a> · <a href="./assets/images/pulse.png">pulse</a> · <a href="./assets/images/vaporwave.png">vaporwave</a> · <a href="./assets/images/aurora-live.png">aurora-live</a> · <a href="./assets/images/sunset.png">sunset</a> · <a href="./assets/images/ega.png">ega</a> · <a href="./assets/images/amber-crt.png">amber-crt</a> · <a href="./assets/images/phosphor.png">phosphor</a> · <a href="./assets/images/gameboy.png">gameboy</a> · <a href="./assets/images/c64.png">c64</a> · <a href="./assets/images/pc98.png">pc98</a></noscript>
+    <h3>Accessibility &amp; High-DPI</h3>
+    <div class="samples" data-reveal>
+      <a data-gallery="access" href="./assets/images/w4-contrast-black.png"><img src="./assets/images/w4-contrast-black.webp" alt="Black contrast" width="960" height="254" loading="lazy" decoding="async">Black contrast</a>
+      <a data-gallery="access" href="./assets/images/w4-contrast-white.png"><img src="./assets/images/w4-contrast-white.webp" alt="White contrast" width="960" height="254" loading="lazy" decoding="async">White contrast</a>
+      <a data-gallery="access" href="./assets/images/w4-updown-blue_orange-hollow.png"><img src="./assets/images/w4-updown-blue_orange-hollow.webp" alt="Blue / orange · hollow" width="960" height="254" loading="lazy" decoding="async">Blue / orange · hollow</a>
+      <a data-gallery="access" href="./assets/images/wide-192dpi-pane.png"><img src="./assets/images/wide-192dpi-pane.webp" alt="192 DPI chart" width="960" height="254" loading="lazy" decoding="async">192 DPI chart</a>
+    </div>
+    <h3>22 font choices</h3>
+    <dl class="faces">
+      <dt>System</dt><dd>Segoe UI, Segoe UI Variable, Bahnschrift, Tahoma, Verdana, Calibri, Candara, Corbel, Franklin Gothic Medium</dd>
+      <dt>Mono</dt><dd>Consolas, Cascadia Mono, Cascadia Code, Courier New, Lucida Console</dd>
+      <dt>Serif</dt><dd>Constantia, Georgia, Palatino Linotype, Cambria, Sitka Text</dd>
+      <dt>Bitmap</dt><dd>Terminal, Fixedsys, MS Gothic</dd>
+    </dl>
+  </section>
+
+  <section id="download" aria-labelledby="build-title">
+    <div class="line"><h2 id="build-title">Windows builds</h2><span>04 / 04</span></div>
+    <p><a href="https://github.com/mariyaholic/mh-ticker/releases/tag/v2.0.0">v2.0.0</a> · <time datetime="2026-12-06T09:21:30Z">6 Dec 2026</time> · MIT</p>
+    <div class="builds" data-reveal>
+      <article class="plate">
+        <div class="split"><h3>Classic</h3><span>1,540,608 B</span></div>
+        <p>Taskbar strip and Midnight cards.</p>
+        <a class="key" download href="https://github.com/mariyaholic/mh-ticker/releases/download/v2.0.0/MH_Ticker.exe">↓ MH_Ticker.exe</a>
+        <small>SHA-256</small><code>4e6a3ead177069e8720e83d52997f15a358bf7b2ec4ff6fd4d500bb0c38c2c50</code>
+      </article>
+      <article class="plate">
+        <div class="split"><h3>Ultra</h3><span>1,651,712 B</span></div>
+        <p>Adds candle charts, alerts and 26 themes.</p>
+        <a class="key" download href="https://github.com/mariyaholic/mh-ticker/releases/download/v2.0.0/MH_Ticker_Ultra.exe">↓ MH_Ticker_Ultra.exe</a>
+        <small>SHA-256</small><code>780cd5b4174b86296ed5d9e48c859b55fcb03ded9390ae53fd68437bc0fee346</code>
+      </article>
+    </div>
+    <div class="utility" data-reveal>
+      <div><h3>Memory footprint</h3>
+        <p>Startup estimate of ~5 MB RAM. Private memory in the <a href="https://github.com/mariyaholic/mh-ticker/blob/v2.0.0/FEATURES.md">v1.4.0 tests</a> measured in MB.</p>
+        <table>
+          <thead><tr><th>Build</th><th>4 s</th><th>64 s</th><th>64 s / 6 MB</th></tr></thead>
+          <tbody><tr><th>Classic</th><td>5.36 MB</td><td>5.71 MB</td><td><meter min="0" max="6" value="5.71">5.71 MB</meter></td></tr>
+          <tr><th>Ultra</th><td>5.57 MB</td><td>5.83 MB</td><td><meter min="0" max="6" value="5.83">5.83 MB</meter></td></tr></tbody>
+        </table>
+      </div>
+      <div><h3>Check a quote problem</h3>
+        <p>Run the <a href="https://mariyaholic.github.io/docs/mh-ticker/#probe">quote probe</a> in PowerShell from the folder that contains Ultra.</p>
+        <div class="terminal"><code>.\MH_Ticker_Ultra.exe --probe</code><button class="js" id="copy">Copy</button></div>
+        <output id="copy-result"></output>
+      </div>
+    </div>
+    <nav class="manual" aria-label="Manual sections">
+      <strong>Manual</strong>
+      <a href="https://mariyaholic.github.io/docs/mh-ticker/#builds">Builds</a>
+      <a href="https://mariyaholic.github.io/docs/mh-ticker/#cards">Cards</a>
+      <a href="https://mariyaholic.github.io/docs/mh-ticker/#look">Appearance</a>
+      <a href="https://mariyaholic.github.io/docs/mh-ticker/#accessibility">Accessibility</a>
+      <a href="https://mariyaholic.github.io/docs/mh-ticker/#chart">Chart</a>
+      <a href="https://mariyaholic.github.io/docs/mh-ticker/#alerts">Alerts</a>
+      <a href="https://mariyaholic.github.io/docs/mh-ticker/#webhook">Webhook</a>
+      <a href="https://mariyaholic.github.io/docs/mh-ticker/#closed">Closed markets</a>
+      <a href="https://mariyaholic.github.io/docs/mh-ticker/#probe">Probe</a>
     </nav>
-  </header>
-  <main>
-    <section id="desktop" aria-label="Windows taskbar demonstration">
-      <div class="workspace">
-        <div class="horizon"></div>
-        <h1><img src="./assets/images/icon_256.png" width="256" height="256" alt="">MH Ticker</h1>
-        <div class="guide">Open the price strip
-          <svg width="24" height="58" viewBox="0 0 24 58" aria-hidden="true"><path d="M12 0V54M4 46L12 54 20 46"/></svg>
-        </div>
-        <div id="panel" role="group" aria-label="Ticker panel" hidden>
-          <div class="tools">
-            <button id="widen" aria-expanded="false" aria-controls="panel-image">Open candle chart</button>
-            <button id="dock">Dock <kbd>Esc</kbd></button>
-          </div>
-          <img id="panel-image" src="./assets/images/midnight.png" width="760" height="394" alt="Midnight panel with six quote cards">
-        </div>
-        <div id="outline" hidden></div>
-      </div>
-      <div class="taskbar">
-        <svg class="apps" viewBox="0 0 176 26" width="176" height="26" aria-hidden="true">
-          <path fill="currentColor" stroke="none" d="M1 2h10v10H1zM13 2h10v10H13zM1 14h10v10H1zM13 14h10v10H13z"/>
-          <circle cx="60" cy="11" r="8.5"/><path d="M66 17l7 7"/>
-          <path d="M103 7V3h20v15h-5M98 9h18v14H98zM151 22V4h9l4 4h10v14zM151 11h23"/>
-        </svg>
-        <button id="strip" aria-label="Open ticker demonstration" aria-expanded="false" aria-controls="panel">
-          <img src="./assets/images/strip_next_to_tray.png" width="142" height="57" alt="XAU 4,153.08 and XAG 56.694">
-        </button>
-        <svg class="tray" width="120" height="24" viewBox="0 0 120 24" aria-hidden="true">
-          <path d="M2 15l6-6 6 6M31 9q10-10 20 0M34 12q7-7 14 0M37 15q4-4 8 0M40 18h2M65 9h4l5-5v16l-5-5h-4zM78 9q3 3 0 6M81 6q6 6 0 12M97 7h18v10H97zM118 11v2M100 10h10v4h-10z"/>
-        </svg>
-      </div>
-    </section>
-
-    <section class="section" id="cards">
-      <div class="split">
-        <div>
-          <h2>Classic and Ultra cards</h2>
-          <fieldset class="switch">
-            <legend>Windows build</legend>
-            <label><input type="radio" name="build" value="Classic" checked><span>Classic</span></label>
-            <label><input type="radio" name="build" value="Ultra"><span>Ultra</span></label>
-          </fieldset>
-          <p id="behavior">Click the S&amp;P card. Classic opens the symbol on CNBC. The card stays unlocked and Classic has no candle pane.</p>
-        </div>
-        <div class="sample">
-          <button id="card" aria-describedby="behavior">
-            <span class="row"><strong>S&amp;P</strong><span id="lock">Unlocked</span></span>
-            <b>6,712.30 <small>USD</small></b>
-            <span class="row"><strong>+0.18% &nbsp;+12.10</strong><span>prev 6,700.20</span></span>
-          </button>
-          <a href="#cnbc-notice" id="cnbc" hidden>Open on CNBC <small>(demo)</small></a>
-          <p id="cnbc-notice" role="status" tabindex="-1">Demonstration only. All quotes and charts stay on this page.</p>
-        </div>
-      </div>
-      <div id="locked" hidden>
-        <div class="chart">
-        <fieldset class="switch ranges">
-          <legend>Candle range</legend>
-          <label><input type="radio" name="range" value="1D" checked><span>1D</span></label>
-          <label><input type="radio" name="range" value="5D"><span>5D</span></label>
-          <label><input type="radio" name="range" value="1M"><span>1M</span></label>
-          <label><input type="radio" name="range" value="6M"><span>6M</span></label>
-          <label><input type="radio" name="range" value="1Y"><span>1Y</span></label>
-          <label><input type="radio" name="range" value="5Y"><span>5Y</span></label>
-        </fieldset>
-        <figure>
-          <a class="full" href="./assets/images/wide-range-1d.png" aria-label="Full-size chart capture">
-            <img id="candles" src="./assets/images/wide-range-1d.png" width="1488" height="394" alt="S&amp;P card locked beside the 1D candle chart" loading="lazy" decoding="async">
-          </a>
-          <figcaption>Ultra · S&amp;P · <output id="range-name">1D</output> · Select the capture for full size.</figcaption>
-        </figure>
-      </div>
-      </div>
-    </section>
-
-    <section class="warning" id="closed">
-      <div class="section">
-        <h2>The market is closed. <br>This is the last available quote.</h2>
-        <div class="split">
-          <div>
-            <h3>Why did my gold alert stay silent on Saturday?</h3>
-            <p>Gold stopped trading on Friday. The feed repeated the last price on Saturday. Ultra skips stale quotes, even when the price is past your alert threshold.</p>
-            <p>The Saturday timestamp came from the feed. MH Ticker checks the daily chart for the last trade.</p>
-            <a href="https://mariyaholic.github.io/docs/mh-ticker/#closed">Closed markets in the manual ↗</a>
-          </div>
-          <div>
-            <fieldset class="switch">
-              <legend>Recorded quote</legend>
-              <label><input type="radio" name="quote" value="fresh"><span>Fresh quote</span></label>
-              <label><input type="radio" name="quote" value="stale" checked><span>Market closed / stale quote</span></label>
-            </fieldset>
-            <div aria-live="polite" aria-atomic="true">
-              <div class="ticket" id="stale">
-                <strong><span aria-hidden="true">△</span> Market closed · stale quote</strong>
-                <b>XAU &nbsp;3,880.04 USD</b>
-                <div>Feed stamp <time datetime="2026-11-14T14:19:58.806Z">14:19:58.806 UTC</time></div>
-                <div>Age &nbsp;2 h 58 min 37 s</div>
-                <p>Alert suppressed. The last price stays visible.</p>
-              </div>
-              <div class="ticket" id="fresh" hidden>
-                <strong><span aria-hidden="true">●</span> Live market · fresh quote</strong>
-                <b>BTC &nbsp;65,161 USD</b>
-                <div>Feed stamp <time datetime="2026-11-14T17:18:28Z">17:18:28 UTC</time></div>
-                <div>Age &nbsp;8 s</div>
-                <p>Alert eligible. Ultra checks the price against your rule.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-        <p class="provenance">Static specimens from <code>src/source.rs</code>, recorded <time datetime="2026-11-14T17:18:36Z">14 Nov 2026 at 17:18:36 UTC</time>. The page makes zero live CNBC requests. A matching weekend PNG is pending.</p>
-      </div>
-    </section>
-
-    <section class="section" id="tiers">
-      <div class="split">
-        <div>
-          <h2>Rendering tiers</h2>
-          <fieldset class="switch mechanical">
-            <legend>Ultra themes by tier</legend>
-            <label><input type="radio" name="tier" value="0" checked><span>Basic</span></label>
-            <label><input type="radio" name="tier" value="1"><span>Gradients</span></label>
-            <label><input type="radio" name="tier" value="2"><span>Animated</span></label>
-            <label><input type="radio" name="tier" value="3"><span>Retro</span></label>
-          </fieldset>
-          <h3 id="tier-title" aria-live="polite">midnight · 9 Basic themes</h3>
-          <p id="tier-note">A single background colour fills the panel. Midnight is the Classic theme.</p>
-          <div id="motion" hidden>
-            <canvas width="384" height="112" aria-label="Drift background with 96 horizontal bands"></canvas>
-            <button id="pause">Pause motion</button>
-            <p id="still" hidden>Reduced motion holds the first frame.</p>
-          </div>
-          <a href="./themes/?theme=midnight&amp;range=1D" id="browse">All 26 themes and 6 ranges</a>
-        </div>
-        <figure>
-          <div class="bezel">
-            <img id="preview" src="./assets/images/midnight.png" width="760" height="394" alt="Midnight quote panel" loading="lazy" decoding="async">
-          </div>
-          <div id="detail" hidden>
-            <div class="crop"><img src="./assets/images/pc98.png" width="760" height="394" alt="PC-98 gold quote detail" loading="lazy" decoding="async"></div>
-            <figcaption>PC-98 · XAU at 2×</figcaption>
-          </div>
-        </figure>
-      </div>
-    </section>
-
-    <section class="section" id="download">
-      <h2>Windows downloads</h2>
-      <p>Classic and Ultra share one source tree. The compiler selects the features for each build. Each has its own settings file and tray icon.</p>
-      <p><a href="https://github.com/mariyaholic/mh-ticker/releases/tag/v2.0.0">v2.0.0</a> · <time datetime="2026-12-06T09:21:30Z">6 Dec 2026</time> · MIT</p>
-      <table>
-        <thead><tr><th scope="col">Build</th><th scope="col">Classic</th><th scope="col">Ultra</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Download</th><td><a class="download" href="https://github.com/mariyaholic/mh-ticker/releases/download/v2.0.0/MH_Ticker.exe" download>MH_Ticker.exe</a></td><td><a class="download" href="https://github.com/mariyaholic/mh-ticker/releases/download/v2.0.0/MH_Ticker_Ultra.exe" download>MH_Ticker_Ultra.exe</a></td></tr>
-          <tr><th scope="row">File size</th><td>1,540,608 B</td><td>1,651,712 B</td></tr>
-          <tr><th scope="row">Themes</th><td>Midnight</td><td>26 themes</td></tr>
-          <tr><th scope="row">Panel fonts</th><td>Bahnschrift</td><td>22 choices</td></tr>
-          <tr><th scope="row">Symbols</th><td>Symbols page</td><td>Symbols page and panel picker</td></tr>
-          <tr><th scope="row">Alerts</th><td>Unavailable</td><td>Price alerts and webhooks</td></tr>
-          <tr><th scope="row">Charts</th><td>Card lines</td><td>Card lines and 6 candle ranges</td></tr>
-          <tr><th scope="row">SHA-256</th><td><code>4e6a3ead177069e8720e83d52997f15a358bf7b2ec4ff6fd4d500bb0c38c2c50</code></td><td><code>780cd5b4174b86296ed5d9e48c859b55fcb03ded9390ae53fd68437bc0fee346</code></td></tr>
-        </tbody>
-      </table>
-      <p><strong>~5 MB RAM</strong> is a startup estimate. In the <a href="https://github.com/mariyaholic/mh-ticker/blob/v2.0.0/FEATURES.md">v1.4.0 measurements</a>, Classic used 5.36 MB of private memory and Ultra used 5.57 MB after 4 seconds. At 64 seconds they used 5.71 MB and 5.83 MB respectively.</p>
-      <a href="https://github.com/mariyaholic/mh-ticker/releases">Release history ↗</a>
-    </section>
-
-    <section class="section" id="probe">
-      <h2>Check a quote problem</h2>
-      <p>Open PowerShell in the folder containing Ultra. Run the probe to inspect the feed response and quote times.</p>
-      <div class="command"><code>.\MH_Ticker_Ultra.exe --probe</code><button id="copy">Copy</button></div>
-      <p id="copy-result" role="status"></p>
-      <h3>Manual</h3>
-      <div class="manual">
-        <a href="https://mariyaholic.github.io/docs/mh-ticker/#builds">Builds ↗</a>
-        <a href="https://mariyaholic.github.io/docs/mh-ticker/#cards">Cards ↗</a>
-        <a href="https://mariyaholic.github.io/docs/mh-ticker/#look">Appearance ↗</a>
-        <a href="https://mariyaholic.github.io/docs/mh-ticker/#accessibility">Accessibility ↗</a>
-        <a href="https://mariyaholic.github.io/docs/mh-ticker/#chart">Candle chart ↗</a>
-        <a href="https://mariyaholic.github.io/docs/mh-ticker/#alerts">Alerts ↗</a>
-        <a href="https://mariyaholic.github.io/docs/mh-ticker/#webhook">Webhook ↗</a>
-        <a href="https://mariyaholic.github.io/docs/mh-ticker/#closed">Closed markets ↗</a>
-        <a href="https://mariyaholic.github.io/docs/mh-ticker/#probe">Quote probe ↗</a>
-      </div>
-    </section>
-  </main>
-  <footer>
-    <a href="./">MH Ticker</a>
-    <a href="https://github.com/mariyaholic/mh-ticker">Source</a>
-    <a href="https://github.com/mariyaholic/mh-ticker/releases">GitHub Releases</a>
-    <span>MIT</span>
-  </footer>
+  </section>
+</main>
+<footer><a href="#desk">↑ MH-Ticker</a><a href="https://github.com/mariyaholic/mh-ticker">Source ↗</a><a href="https://github.com/mariyaholic/mh-ticker/releases">Releases ↗</a></footer>
+<dialog aria-labelledby="caption">
+  <div class="console">
+    <strong id="caption"></strong>
+    <button id="previous" aria-label="Previous capture">←</button>
+    <button id="next" aria-label="Next capture">→</button>
+    <button id="zoom" aria-pressed="false">150%</button>
+    <button id="close" autofocus>Close</button>
+  </div>
+  <div class="viewport" tabindex="0"><img id="full" width="760" height="394" alt="" decoding="async"></div>
+</dialog>
 </body>
 </html>

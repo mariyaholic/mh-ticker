@@ -1,0 +1,30 @@
+// v2.0.0 src/theme.rs, in theme_of order.
+// bg, bg_to, bg_mid, card, label, price, dim, up, down, amber, guide, btn, accent
+export const palettes = [
+  {"id":"midnight","tier":"Basic","cycle":16,"font":"Bahnschrift","colors":["#121418","#171a21","#0f1115","#1c1f25","#8c94a0","#ebeef2","#818893","#50c878","#eb5a5a","#f0b43c","#343840","#343942","#9678ff"]},
+  {"id":"ink","tier":"Basic","cycle":14,"font":"Cascadia Mono","colors":["#0c0e16","#111523","#090b11","#141824","#808ca4","#e6eefa","#77839a","#48cea8","#ec5868","#f0b848","#283044","#2a3246","#58c4ec"]},
+  {"id":"slate","tier":"Basic","cycle":18,"font":"Corbel","colors":["#22252a","#282d35","#1e2126","#2e3239","#9ea6b2","#f2f5f9","#949ca8","#60ce8e","#ec6c6c","#ecbe56","#424852","#3e444e","#78b4ff"]},
+  {"id":"moss","tier":"Basic","cycle":16,"font":"Candara","colors":["#121a16","#17221c","#0e1512","#1c2821","#90a696","#e8f4ec","#7e9384","#6edc8c","#e86060","#eec058","#2c3c32","#2e3e34","#84d696"]},
+  {"id":"oxblood","tier":"Basic","cycle":18,"font":"Constantia","colors":["#1c0e10","#241214","#160b0d","#2a1619","#b09494","#f6e8e6","#9a7e7e","#6ed084","#f67070","#f0ba60","#422428","#44262a","#e89460"]},
+  {"id":"taupe","tier":"Basic","cycle":20,"font":"Franklin Gothic Medium","colors":["#282622","#2e2c27","#211f1c","#36332e","#aca698","#f4f1e9","#a29c8e","#8ec880","#e27468","#e6ba64","#48443c","#46423a","#c4b080"]},
+  {"id":"paper","tier":"Basic","cycle":22,"font":"Sitka Text","colors":["#f7f5f0","#f1eee7","#faf9f5","#fffffc","#60605c","#18181a","#6c6b67","#14844c","#ba2e2e","#9b6c08","#d2cec6","#e2ded6","#3456c4"]},
+  {"id":"sand","tier":"Basic","cycle":20,"font":"Palatino Linotype","colors":["#f0eade","#f6f0e5","#e9e2d5","#faf6ee","#6c6254","#221e18","#6c6254","#168054","#b0342c","#96680a","#dcd2c0","#e8dece","#925322"]},
+  {"id":"mono","tier":"Basic","cycle":14,"font":"Cascadia Mono","colors":["#080808","#0c0c0c","#050505","#141414","#969696","#f5f5f5","#7f7f7f","#00d278","#ff4646","#ffc800","#2c2c2c","#222222","#ffffff"]},
+  {"id":"graphite","tier":"Gradients","cycle":14,"font":"Bahnschrift","colors":["#1c1c1e","#131315","#18191e","#262629","#96989e","#f0f0f3","#8c8e94","#58cd82","#ee6464","#eeb848","#3a3a3f","#38383d","#5aaaff"]},
+  {"id":"aurora","tier":"Gradients","cycle":12,"font":"Candara","colors":["#181228","#2e1630","#22143a","#251e38","#a89cc4","#f6f0fa","#9085a9","#70e2a0","#ff708e","#f6be6e","#423458","#3e3254","#c07cff"]},
+  {"id":"dusk","tier":"Gradients","cycle":14,"font":"Cambria","colors":["#16122e","#3a1a3a","#281442","#241c3e","#a498c4","#f4eefc","#9488b3","#6cdca4","#ff748c","#f6be6e","#40325a","#3c2e56","#be78ff"]},
+  {"id":"ocean","tier":"Gradients","cycle":16,"font":"Corbel","colors":["#0a222a","#081228","#061e34","#102c38","#8aacb8","#e8f6fa","#7596a3","#60dea8","#f46874","#f0be60","#1a3a4a","#183646","#50d0d6"]},
+  {"id":"ember","tier":"Gradients","cycle":14,"font":"Franklin Gothic Medium","colors":["#1a1412","#301610","#26120c","#261c18","#b0988a","#f8eee6","#998275","#80d890","#fa765c","#f8b458","#402c24","#3e2a22","#ff9650"]},
+  {"id":"glass","tier":"Gradients","cycle":18,"font":"Segoe UI Variable","colors":["#ecf2f8","#d6e2f0","#e2ecf6","#fcfeff","#576473","#141c28","#576473","#128460","#be3448","#986a13","#c8d6e6","#e2ecf6","#265fbd"]},
+  {"id":"drift","tier":"Animated","cycle":12,"font":"Bahnschrift","colors":["#10142c","#1e183e","#2c1a3a","#1a1e3a","#98a4c8","#ecf2ff","#7d89ad","#60e0b4","#f46e8c","#f4c068","#30365a","#2c3256","#78b4ff"]},
+  {"id":"pulse","tier":"Animated","cycle":16,"font":"Segoe UI","colors":["#121216","#1e1a2c","#16141c","#22222a","#9c9caa","#f2f2f8","#8a8a98","#60d696","#f46878","#f0ba58","#3a3846","#383644","#c682ff"]},
+  {"id":"vaporwave","tier":"Animated","cycle":6,"font":"Cascadia Code","colors":["#1e0e2a","#0e263a","#341030","#2c163a","#c4a0d6","#fff6ff","#a081b5","#6ef0d6","#ff6ebe","#ffc878","#422654","#3e2250","#5af0ff"]},
+  {"id":"aurora-live","tier":"Animated","cycle":10,"font":"Candara","colors":["#0a1a1a","#1e1230","#0e2822","#16282a","#92b4b6","#ecfaf6","#709496","#74f0b0","#fa6e84","#f4c86e","#223e40","#203a3c","#96ffc8"]},
+  {"id":"sunset","tier":"Animated","cycle":14,"font":"Georgia","colors":["#28120e","#2e102c","#46220c","#341a18","#c8a08c","#fff0e2","#b38b78","#82de96","#ff7864","#ffc45c","#4a2620","#48241e","#ffaa5a"]},
+  {"id":"ega","tier":"Retro","cycle":8,"font":"Terminal","colors":["#00002a","#000014","#00001e","#000054","#6b6bff","#ffffff","#6b6bff","#55ff55","#ff5555","#ffff55","#000078","#00008c","#55ffff"]},
+  {"id":"amber-crt","tier":"Retro","cycle":7,"font":"Terminal","colors":["#120b02","#0a0601","#0e0801","#1e1203","#be781e","#ffc460","#b3711c","#ffd678","#d65818","#ffb030","#2e1c06","#2c1a05","#ffb030"]},
+  {"id":"phosphor","tier":"Retro","cycle":7,"font":"Lucida Console","colors":["#030a04","#020603","#030803","#08140a","#5aa064","#beffc4","#4e8b57","#8cff96","#ff6058","#c8ff8c","#142c1a","#122816","#8cff96"]},
+  {"id":"gameboy","tier":"Retro","cycle":10,"font":"Fixedsys","colors":["#0f380f","#0a260a","#0c2f0c","#306230","#bedc46","#d6e88c","#bedc46","#bee650","#ec917a","#e5cf6f","#3c6e3c","#387038","#c5d874"]},
+  {"id":"c64","tier":"Retro","cycle":9,"font":"Fixedsys","colors":["#352879","#201852","#2a2065","#42328c","#8aacff","#a4beff","#8aacff","#8ce6a0","#ff7878","#f0dc64","#4e3ea0","#4a3a96","#ffffff"]},
+  {"id":"pc98","tier":"Retro","cycle":8,"font":"MS Gothic","colors":["#06060a","#000004","#030307","#14141e","#aaaaaa","#ffffff","#7f7f87","#55ff55","#ff5555","#ffcd5a","#3c3c50","#28283c","#ffcd5a"]}
+];
