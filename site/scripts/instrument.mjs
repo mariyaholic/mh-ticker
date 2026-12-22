@@ -88,14 +88,38 @@ for (const b of document.querySelectorAll('[data-symbol]')) b.onclick = () => {
 find('#cnbc').onclick = () => notice.textContent = `Ultra would open ${locked} on CNBC. This demo keeps ${locked} locked here.`;
 
 const rangeButtons = [...document.querySelectorAll('[data-range]')];
+let candleAnim = null;
+let candleGhostAnim = null;
 function setRange(button) {
   rangeButtons.forEach(opt=>pressed(opt,button===opt));
   const range = button.dataset.range;
   const img = find('#candles');
+  const stage = img.parentElement;
   const nextSrc = `./assets/images/wide-range-${range.toLowerCase()}.webp`;
-  img.style.opacity = '0.4';
-  img.src = img.parentElement.href = nextSrc;
-  requestAnimationFrame(() => { img.style.opacity = '1'; });
+  const prevSrc = img.getAttribute('src');
+  if (!reduced.matches && prevSrc && prevSrc !== nextSrc) {
+    candleAnim?.cancel();
+    candleGhostAnim?.cancel();
+    stage.querySelectorAll('.slide-ghost').forEach(el=>el.remove());
+    const ghost = document.createElement('img');
+    ghost.className = 'slide-ghost';
+    ghost.alt = '';
+    ghost.setAttribute('aria-hidden','true');
+    ghost.src = img.currentSrc || prevSrc;
+    stage.append(ghost);
+    img.src = stage.href = nextSrc;
+    const ease = 'cubic-bezier(.22, 1, .36, 1)';
+    const gAnim = candleGhostAnim = ghost.animate([{opacity:1},{opacity:0}],{duration:260,easing:ease,fill:'forwards'});
+    const cleanup = ()=>{ghost.remove();if(candleGhostAnim===gAnim)candleGhostAnim=null;};
+    gAnim.onfinish = cleanup;
+    gAnim.oncancel = cleanup;
+    candleAnim = img.animate([{opacity:0.25,transform:'scale(1.012)'},{opacity:1,transform:'scale(1)'}],{duration:260,easing:ease});
+    stage.classList.remove('retune');
+    void stage.offsetWidth;
+    stage.classList.add('retune');
+  } else {
+    img.src = stage.href = nextSrc;
+  }
   img.alt = `Ultra with S&P locked beside the ${range} candle chart`;
   find('#range-name').textContent = range;
 }

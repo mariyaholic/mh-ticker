@@ -17,7 +17,6 @@ const jump = find('#theme-jump');
 const preview = find('#preview');
 const bar = find('.slide-progress span');
 const pauseBtn = find('#slide-toggle');
-const statusEl = find('#slide-status');
 
 let index = Math.max(0, palettes.findIndex(t => t.id === (query.get('theme') ?? 'pc98')));
 let manualPaused = reduced.matches;
@@ -25,6 +24,9 @@ let hovering = false;
 let focused = false;
 let inView = false;
 let timer = null;
+let initialized = false;
+let currentAnim = null;
+let ghostAnim = null;
 
 // Populate grouped jump menu without 26 cards cluttering the page.
 const tiers = [...new Set(palettes.map(t => t.tier))];
@@ -45,13 +47,6 @@ function syncPlayback() {
     pauseBtn.setAttribute('aria-pressed', String(manualPaused));
     pauseBtn.textContent = manualPaused ? 'Play' : 'Pause';
   }
-  if (statusEl) {
-    statusEl.textContent = reduced.matches ? 'Auto-advance off'
-      : manualPaused ? 'Paused'
-      : hovering ? 'Paused on hover'
-      : focused ? 'Paused'
-      : playing ? 'Playing' : 'Ready';
-  }
   if (bar) {
     bar.style.transition = 'none';
     bar.style.transform = 'scaleX(0)';
@@ -66,13 +61,67 @@ function syncPlayback() {
   }
 }
 
-function select(nextIndex, userAction = true) {
+function preloadNext() {
+  if (!inView) return;
+  const next = palettes[(index + 1) % palettes.length];
+  if (next) {
+    const img = new Image();
+    img.src = imagePath(next.id);
+  }
+}
+
+function select(nextIndex, userAction = true, dir = 1) {
   index = (nextIndex + palettes.length) % palettes.length;
   const t = palettes[index];
-  preview.style.opacity = '0.35';
-  preview.src = preview.parentElement.href = imagePath(t.id);
-  preview.alt = nameOf(t.id) + ' quote panel';
-  requestAnimationFrame(() => { preview.style.opacity = '1'; });
+  const stage = preview.parentElement;
+  const nextSrc = imagePath(t.id);
+  const prevSrc = preview.currentSrc || preview.getAttribute('src');
+
+  if (initialized && !reduced.matches && prevSrc && prevSrc !== nextSrc) {
+    currentAnim?.cancel();
+    ghostAnim?.cancel();
+    stage.querySelectorAll('.slide-ghost').forEach(el => el.remove());
+
+    const ghost = document.createElement('img');
+    ghost.className = 'slide-ghost';
+    ghost.alt = '';
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.src = prevSrc;
+    stage.append(ghost);
+
+    preview.src = stage.href = nextSrc;
+    preview.alt = nameOf(t.id) + ' quote panel';
+
+    const ease = 'cubic-bezier(.22, 1, .36, 1)';
+    const gAnim = ghostAnim = ghost.animate(
+      [
+        { transform: 'translateX(0) scale(1)', opacity: 1 },
+        { transform: `translateX(${-dir * 28}px) scale(.985)`, opacity: 0 }
+      ],
+      { duration: 360, easing: ease, fill: 'forwards' }
+    );
+    const cleanup = () => {
+      ghost.remove();
+      if (ghostAnim === gAnim) ghostAnim = null;
+    };
+    gAnim.onfinish = cleanup;
+    gAnim.oncancel = cleanup;
+
+    currentAnim = preview.animate(
+      [
+        { transform: `translateX(${dir * 28}px) scale(1.015)`, opacity: 0 },
+        { transform: 'translateX(0) scale(1)', opacity: 1 }
+      ],
+      { duration: 360, easing: ease }
+    );
+    stage.classList.remove('retune');
+    void stage.offsetWidth;
+    stage.classList.add('retune');
+  } else {
+    preview.src = stage.href = nextSrc;
+    preview.alt = nameOf(t.id) + ' quote panel';
+  }
+
   find('#selection').textContent = nameOf(t.id);
   find('#slide-count').textContent = `${index + 1} / ${palettes.length}`;
   find('#tier-badge').textContent = t.tier;
@@ -83,12 +132,14 @@ function select(nextIndex, userAction = true) {
   viewer.classList.toggle('retro', t.tier === 'Retro');
   jump.value = t.id;
   find('#share-status').textContent = '';
+  initialized = true;
   if (userAction) syncURL();
   syncPlayback();
+  preloadNext();
 }
 
 function step(delta, userAction = true) {
-  select(index + delta, userAction);
+  select(index + delta, userAction, delta >= 0 ? 1 : -1);
 }
 
 find('#prev-slide').onclick = () => step(-1);
@@ -99,7 +150,7 @@ pauseBtn.onclick = () => {
 };
 jump.onchange = () => {
   const target = palettes.findIndex(t => t.id === jump.value);
-  if (target >= 0) select(target);
+  if (target >= 0) select(target, true, target >= index ? 1 : -1);
 };
 find('#loupe').onclick = e => {
   pressed(e.target, viewer.classList.toggle('magnified'));
@@ -126,6 +177,7 @@ document.addEventListener('visibilitychange', syncPlayback);
 new IntersectionObserver(([entry]) => {
   inView = entry.isIntersecting;
   syncPlayback();
+  preloadNext();
 }, { threshold: 0.2 }).observe(find('#themes'));
 
 select(index, false);
