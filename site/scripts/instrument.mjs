@@ -27,7 +27,7 @@ function display(open,wide=false) {
     panel.hidden = false;
   }
   for (const button of [opener,strip]) button.setAttribute('aria-expanded',String(open));
-  opener.textContent = open?'Dock the price strip':'Open the price strip';
+  opener.textContent = open?'Dock price strip':'Open price strip';
   strip.setAttribute('aria-label',open?'Dock ticker demonstration':'Open ticker demonstration');
   widen.setAttribute('aria-expanded',String(wide));
   widen.textContent = wide?'Close candle chart':'Open candle chart';
@@ -70,15 +70,15 @@ function lock(symbol) {
     else b.removeAttribute('aria-pressed');
   }
   find('#chart').hidden = find('#cnbc').hidden = !locked;
-  notice.textContent = locked ? `${locked} locked. All six chart captures show S&P.` :
-    ultra?'No card locked. Choose a quote to open the chart.':'Classic opens a quote directly on CNBC. This demo stays on this page.';
+  notice.textContent = locked ? `${locked} selected. All six chart captures show S&P.` :
+    ultra?'No card selected. Click a quote to open the chart.':'Classic opens quotes directly on CNBC. Demo stays on this page.';
 }
 for (const b of document.querySelectorAll('[data-build]')) b.onclick = () => {
   const next = b.dataset.build==='Ultra';
   if (next===ultra) return;
   ultra = next;
   for (const opt of document.querySelectorAll('[data-build]')) pressed(opt,b===opt);
-  find('#behavior').textContent = ultra?'Choose a card to lock its quote. Select it again to close the chart.':'Choose a card to preview its CNBC link. Classic has no candle chart.';
+  find('#behavior').textContent = ultra?'Click a card to open its candle chart.':'Click a card to preview its CNBC link.';
   lock(null);
 };
 for (const b of document.querySelectorAll('[data-symbol]')) b.onclick = () => {
