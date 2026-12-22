@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page unavailable | MH-Ticker</title>
+  <script>
+    const folders = location.pathname.split('/').slice(0,-1);
+    const root = folders.indexOf('mh-ticker');
+    if (root >= 0 && root < folders.length - 1) {
+      const base = document.createElement('base');
+      base.href = '../'.repeat(folders.length - root - 1);
+      document.head.append(base);
+    }
+  </script>
+  <link rel="icon" href="./assets/images/icon_256.png">
+  <link rel="stylesheet" href="./styles/tokens.css">
+  <link rel="stylesheet" href="./styles/site.css">
+</head>
+<body>
+  <main class="missing">
+    <a class="brand" href="./"><img src="./assets/images/icon_256.png" width="36" height="36" alt="">MH-Ticker</a>
+    <h1>Page unavailable</h1>
+    <p>This address doesn't match a page in MH-Ticker.</p>
+    <a href="./#desk">Desk</a> / <a href="./#themes">Themes</a> / <a href="./#download">Download</a> / <a href="https://github.com/mariyaholic/mh-ticker">GitHub</a> / <a href="https://mariyaholic.github.io/docs/mh-ticker/">Manual</a>
+  </main>
+</body>
+</html>

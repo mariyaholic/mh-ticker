@@ -1,0 +1,25 @@
+{
+  "tag": "v2.0.0",
+  "name": "MH Ticker 2.0.0",
+  "publishedAt": "2026-12-06T09:21:30Z",
+  "license": "MIT",
+  "releaseUrl": "https://github.com/mariyaholic/mh-ticker/releases/tag/v2.0.0",
+  "releasesUrl": "https://github.com/mariyaholic/mh-ticker/releases",
+  "manualUrl": "https://mariyaholic.github.io/docs/mh-ticker/",
+  "assets": [
+    {
+      "name": "MH_Ticker.exe",
+      "build": "Classic",
+      "size": 1540608,
+      "sha256": "4e6a3ead177069e8720e83d52997f15a358bf7b2ec4ff6fd4d500bb0c38c2c50",
+      "url": "https://github.com/mariyaholic/mh-ticker/releases/download/v2.0.0/MH_Ticker.exe"
+    },
+    {
+      "name": "MH_Ticker_Ultra.exe",
+      "build": "Ultra",
+      "size": 1651712,
+      "sha256": "780cd5b4174b86296ed5d9e48c859b55fcb03ded9390ae53fd68437bc0fee346",
+      "url": "https://github.com/mariyaholic/mh-ticker/releases/download/v2.0.0/MH_Ticker_Ultra.exe"
+    }
+  ]
+}
